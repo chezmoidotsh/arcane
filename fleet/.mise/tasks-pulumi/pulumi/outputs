@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+#MISE description="List what leaves the current Pulumi stack (exports, SOPS files, OpenBao and Kubernetes secrets)"
+#MISE dir="{{cwd}}"
+#
+# Read-only: prints a Markdown table from `pulumi stack export` (state of the deployed stack, no
+# `--show-secrets`, so no secret value is ever read). Writes nothing. Only the name, the kind and the
+# destination are shown; secret exports appear as "(secret)".
+#
+# Loaded only by the pulumi/.mise.toml files ([task_config] includes), so it is only visible in a Pulumi project
+# directory; it also refuses to run without a Pulumi.yaml.
+set -euo pipefail
+
+[[ -f Pulumi.yaml ]] || {
+	echo "pulumi:outputs: run it from a pulumi/ project directory (no Pulumi.yaml here)" >&2
+	exit 2
+}
+
+fnox exec -- pulumi stack export | jq -r '
+	def secret: type == "object" and has("4dabf18193072939515e22adb298388d");
+	.deployment.resources as $r
+	| (
+		[ $r[] | select(.type == "pulumi:pulumi:Stack") | .outputs // {} | to_entries[]
+		  | [.key, "export", (if (.value | secret) then "(secret)" else "stack output" end)] ],
+		[ $r[] | select(.type == "pulumi-nodejs:dynamic/sops:File")
+		  | [(.urn | split("::") | last), "sops", (.inputs.file // "?")] ],
+		[ $r[] | select(.type == "vault:kv/secretV2:SecretV2")
+		  | [(.urn | split("::") | last), "openbao", ((.inputs.mount // "?") + "/" + (.inputs.name // "?"))] ],
+		[ $r[] | select(.type == "kubernetes:core/v1:Secret")
+		  | [(.urn | split("::") | last), "k8s-secret", (((.outputs.metadata.namespace // "?")) + "/" + (.outputs.metadata.name // "?"))] ]
+	  ) | .[]
+	| "| " + join(" | ") + " |"
+	' | { echo "| Name | Kind | Destination |"; echo "| --- | --- | --- |"; cat; }

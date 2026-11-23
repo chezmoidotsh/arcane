@@ -14,3 +14,7 @@
 
 [env]
 PULUMI_STACK = "ptilopsis_akn.live"
+
+# Shared task `pulumi:outputs`, loaded here only so that it is visible in Pulumi project directories.
+[task_config]
+includes = ["../../../.mise/tasks-pulumi"]
