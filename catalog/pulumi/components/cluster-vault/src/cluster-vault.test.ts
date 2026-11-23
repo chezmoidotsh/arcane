@@ -72,7 +72,7 @@ function unwrap<T>(output: pulumi.Output<T>): Promise<T> {
  * Pulumi's sentinel marking a serialized secret. It is the SHA-256 hash of the
  * literal "pulumi-secret"; the engine attaches it to any value flagged secret.
  */
-const PULUMI_SECRET_SIG = "4dabf18193072939515e22adb298388d";
+const PULUMI_SECRET_SIG = "4dabf18193072939515e22adb298388d"; // gitleaks:allow
 
 /**
  * Extract the plaintext value the component passed to a resource input.
