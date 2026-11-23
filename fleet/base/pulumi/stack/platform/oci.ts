@@ -37,5 +37,5 @@ export const chezmoiSh = new oci.identity.Compartment("chezmoiSh", {
 });
 
 // Plain string output for the StackReference of horn.akn and
-// exusiai.akn: a non-secret id (ADR-017).
+// exusiai.akn: a non-secret id.
 export const chezmoiShCompartmentId = chezmoiSh.id;

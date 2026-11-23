@@ -259,9 +259,9 @@ Concerne `core.omni`, `core.oci-registry`, `core.talosnet-dns`, `core.omni-infra
   reconstruction sert au prochain déploiement. Le résultat est comparé à l'image précédente (voir **Constaté**).
 - **Manuel (Pulumi, `core.omni` et `core.oci-registry` seulement)** : scinder `stack/omni.ts` et `stack/zot-registry.ts`
   hors de `chezmoi_sh`, dans de nouveaux projets `omni-core` et `oci-registry-core` (motif `<nom>-<famille>`). Chaque
-  nouveau projet a son `Pulumi.yaml` (même backend S3 que les autres), sa pile (`<nom>_core.live`), sa propre
-  `PULUMI_CONFIG_PASSPHRASE` dans un `.mise/env.yaml` chiffré par SOPS
-  ([ADR-017](../decisions/ADR-017-Conserver-une-Phrase-Secrete-Pulumi-par-Projet-et-Interdire-le-Partage-par-StackReference.md))
+  nouveau projet a son `Pulumi.yaml` (même backend S3 que les autres), sa pile (`<nom>_core.live`), la
+  `PULUMI_CONFIG_PASSPHRASE` partagée de la flotte (`fleet/.fnox.toml` ;
+  [ADR-017](../archives/ADR-017-Conserver-une-Phrase-Secrete-Pulumi-par-Projet-et-Interdire-le-Partage-par-StackReference.md), déprécié)
   et son entrée dans `pnpm-workspace.yaml`. Le transfert de l'état se fait avec `pulumi state move` (**à confirmer** :
   comportement entre deux piles dont les phrases secrètes diffèrent ; la commande existe dans la version épinglée par
   `mise`). Le `pulumi up` de la nouvelle pile écrit `nix/secrets/caddy.sops.json` (jeton DNS-01, ressource `SopsFile`).
@@ -290,8 +290,8 @@ Concerne `core.omni`, `core.oci-registry`, `core.talosnet-dns`, `core.omni-infra
   `pulumi preview` sont vides.
 - **Risque** : tant que le déplacement d'état n'est pas fait, aucun `pulumi up` ne doit tourner dans `chezmoi_sh` depuis
   cette branche : le code ne déclare plus les deux jetons, un `up` les révoquerait.
-- **À trancher** : l'ADR-017 dit que les piles d'avant le bootstrap sont isolées et regroupées dans `chezmoi.sh`, alors
-  que le plan en scinde deux : amender l'ADR ou confirmer la formulation.
+- **Tranché** : l'ADR-017, qui regroupait les piles d'avant le bootstrap dans `chezmoi.sh`, est déprécié ; rien à
+  amender.
 - **À trancher** : les identifiants de composant Oripathy de ces hôtes changent (`chezmoi.sh/…` vers `omni.core/…`,
   etc.) ; les issues Oripathy existantes indexées sur les anciens identifiants risquent d'être dupliquées.
 
@@ -337,10 +337,8 @@ compartiments `kazimierz.akn` et `rimbilliton.akn` sont des enfants ; `rimbillit
     porteraient.
   - Un `pulumi up` de `kazimierz` après l'export par `chezmoi_sh` mais avant le `state move` planifierait la suppression
     de `chezmoiSh` de son état.
-- **À trancher** : l'ADR-017 côté producteur est respecté (la pile d'amorçage `chezmoi.sh` exporte une valeur non
-  secrète), mais l'ADR dit qu'après l'amorçage les données partagées passent par OpenBao, jamais par `StackReference` :
-  confirmer que lire cet OCID depuis `chezmoi.sh` est permis, ou prévoir son passage dans OpenBao avec les identifiants
-  des groupes Pocket-Id.
+- **Tranché** : l'ADR-017 (déprécié) interdisait `StackReference` après l'amorçage ; cette interdiction ne tient plus,
+  lire cet OCID depuis `chezmoi.sh` est permis.
 - **À trancher** : `protect: true` sur le compartiment parent, non ajouté ici (il apparaîtrait dans un aperçu censé ne
   porter aucun changement de ressource) ; proposé en suite.
 - **À trancher** : la clé d'API OCI vit désormais dans trois fichiers chiffrés ; la tâche `oci:apikey:rotate` de
@@ -859,7 +857,7 @@ Concerne `core.pbs`, `core.nas`, puis `core.pve-01` (le plus critique : SDN, par
   bucket B2 `pbs-vm-backup` (`protect` et `retainOnDelete`), la clé B2 `pbs-vm-backup` (point S3, datastore, tâches de
   purge et de vérification), `pbs-notify-slack` (webhook et son filtre).
 - **Constaté** : une seule ressource traverse la frontière : `proxmox.StoragePbs` `pve-storage-pbs` reste dans
-  `chezmoi_sh` (ressource de Proxmox VE). Sans `StackReference` (ADR-017), elle lit le nom du jeton en constante
+  `chezmoi_sh` (ressource de Proxmox VE). Sans `StackReference`, elle lit le nom du jeton en constante
   (`pve-backup@pbs!pve-storage`) et son secret dans une nouvelle clé secrète `chezmoi-sh-infra:pveBackupTokenSecret`.
   `chezmoi_sh` n'exporte plus `pbsDns01Token`, `pveBackupTokenId` ni `pveBackupTokenSecret` (aucun lecteur dans le
   code). Une rotation du jeton dans `pbs-core` oblige à mettre à jour cette clé puis à appliquer `chezmoi_sh`.

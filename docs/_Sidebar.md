@@ -69,7 +69,6 @@
 - [ADR-014 Séparer le trafic des nœuds Talos du VLAN Homelab](decisions/ADR-014-Separer-le-Trafic-des-Noeuds-Talos-du-VLAN-Homelab.md)
 - [ADR-015 Migrer Crossplane vers Pulumi](decisions/ADR-015-Migrer-Crossplane-vers-Pulumi.md)
 - [ADR-016 NixOS plutôt qu'Ansible pour Kazimierz](decisions/ADR-016-NixOS-plutot-qu-Ansible-pour-Kazimierz.md)
-- [ADR-017 Conserver une phrase secrète Pulumi par projet](decisions/ADR-017-Conserver-une-Phrase-Secrete-Pulumi-par-Projet-et-Interdire-le-Partage-par-StackReference.md)
 - [ADR-018 OTLP comme protocole d'ingestion unique](decisions/ADR-018-OTLP-comme-Protocole-d-Ingestion-Unique-pour-l-Appliance-d-Observabilite.md)
 - [ADR-019 ToolHive pour gérer les serveurs MCP](decisions/ADR-019-ToolHive-pour-Gerer-les-Serveurs-MCP.md)
 - [ADR-020 Parser les logs des pods dans l'agent OpenTelemetry](decisions/ADR-020-Parser-les-Logs-des-Pods-dans-l-Agent-OpenTelemetry-avec-une-Bibliotheque-de-Components-Kustomize.md)
@@ -91,6 +90,7 @@
 
 ### Archives
 
+- [ADR-017 Conserver une phrase secrète Pulumi par projet](archives/ADR-017-Conserver-une-Phrase-Secrete-Pulumi-par-Projet-et-Interdire-le-Partage-par-StackReference.md)
 - [ADR-007 Structure des projets et conventions de nommage](archives/ADR-007-Structure-des-Projets-et-Conventions-de-Nommage.md)
 
 - [Migrer Amiya vers Rhodes](archives/MIGR-20260729-00-Migrer-Amiya-vers-Rhodes.md)

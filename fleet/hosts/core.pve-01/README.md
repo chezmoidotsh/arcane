@@ -183,8 +183,7 @@ fs/
    > ```
 
 2. **Renseigner les secrets de la pile** : `cloudflare_account_id` et `cloudflare_zone_id` (lus par `stack/config.ts`,
-   utilisés par `acme.ts`, chaque projet qui crée un jeton Cloudflare garde sa propre copie, sans `StackReference`,
-   ADR-017) et `pveBackupTokenSecret` (sortie de la pile `pbs-core`, lue par `stack/config.ts`, utilisée par
+   utilisés par `acme.ts`, chaque projet qui crée un jeton Cloudflare garde sa propre copie, sans `StackReference`) et `pveBackupTokenSecret` (sortie de la pile `pbs-core`, lue par `stack/config.ts`, utilisée par
    `storage.ts`), copiée par un tube pour qu'elle n'atteigne pas l'historique :
 
    ```sh
