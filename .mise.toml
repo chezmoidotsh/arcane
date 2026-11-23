@@ -185,6 +185,14 @@ cilium-hubble = "latest"
 [hooks]
 postinstall = '[ "$(uname -s)" != Darwin ] || { security find-generic-password -s fnox -a bws-access-token && security find-generic-password -s fnox -a bws-project-id; } >/dev/null 2>&1 || mise run bws:setup'
 
+# `pnpm install` for the whole workspace (Pulumi programs + catalog packages), run before any
+# `mise exec` / `mise run` when pnpm-lock.yaml or a package.json changed, or node_modules is missing.
+[deps.pnpm]
+auto = true
+run = "pnpm install --frozen-lockfile"
+sources = ["pnpm-lock.yaml", "pnpm-workspace.yaml", "fleet/*/pulumi/package.json", "fleet/*/*/pulumi/package.json", "catalog/pulumi/*/package.json", "catalog/pulumi/components/*/package.json"]
+outputs = ["node_modules/.pnpm/lock.yaml"]
+
 # =============================================================================
 # Tasks definition
 # =============================================================================
