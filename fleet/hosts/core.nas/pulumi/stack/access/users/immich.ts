@@ -1,3 +1,4 @@
+import { vaultSecretMetadata } from "@chezmoi.sh/pulumi-lib";
 import * as pulumi from "@pulumi/pulumi";
 import * as random from "@pulumi/random";
 import * as truenas from "@pulumi/truenas";
@@ -62,6 +63,13 @@ new vault.kv.SecretV2(
 			username: "immich",
 			password: immichPassword.result,
 		}),
+		customMetadata: {
+			data: {
+				description: "Compte SMB d'Immich",
+				application: "immich",
+				...vaultSecretMetadata(immichPassword),
+			},
+		},
 	},
 	{ parent: immichPassword },
 );

@@ -1,3 +1,4 @@
+import { vaultSecretMetadata } from "@chezmoi.sh/pulumi-lib";
 import * as pulumi from "@pulumi/pulumi";
 import * as random from "@pulumi/random";
 import * as truenas from "@pulumi/truenas";
@@ -62,6 +63,13 @@ new vault.kv.SecretV2(
 			username: "jellyfin",
 			password: jellyfinPassword.result,
 		}),
+		customMetadata: {
+			data: {
+				description: "Compte SMB de Jellyfin",
+				application: "jellyfin",
+				...vaultSecretMetadata(jellyfinPassword),
+			},
+		},
 	},
 	{ parent: jellyfinPassword },
 );
