@@ -246,8 +246,8 @@ zp1cs01
   same way `pnpm install -r` does.
 - **Pulumi CLI** — installed via `mise install` (see `.mise.toml`).
 - A generated **`@pulumi/truenas`** SDK (`PjSalty/truenas` Terraform provider bridged via `packages:` in `Pulumi.yaml`)
-  available on disk at [`catalog/pulumi/sdks/truenas`](../../sdks/truenas), shared by every consumer through a relative
-  `file:` path — this package's `package.json` depends on it the same way.
+  available on disk at [`catalog/pulumi/sdks/truenas`](../../sdks/truenas), shared by every consumer through the
+  `workspace:*` protocol — this package's `package.json` depends on it the same way.
 - Stack config `truenas:url` (e.g. `https://nas.chezmoi.sh`) and `truenas:apiKey` (secret) — used both to auto-configure
   the default `truenas` provider and, directly, by `topology()`/`datasetsTree()`'s JSON-RPC client (see
   [Why neither goes through the managed resources](#why-neither-goes-through-the-managed-resources)).

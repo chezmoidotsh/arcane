@@ -36,8 +36,6 @@ lint:
     - codespell
     - eslint
     - isort
-    - osv-scanner # Permanently disabled: vulnerability scanning is out of scope for this infra-as-code
-      # repo (no application attack surface); Renovate handles dependency updates.
     - markdown-table-prettify
     - rome
     - terrascan
@@ -139,7 +137,6 @@ lint:
         - hadolint
         - markdown-link-check
         - markdownlint
-        - osv-scanner
         - oxipng
         - prettier
         - renovate

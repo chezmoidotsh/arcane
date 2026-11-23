@@ -315,7 +315,7 @@ export interface BucketDoc {
 /**
  * Logical (Pulumi resource) names of the B2 buckets that actually back
  * TrueNAS, i.e. the ones defined in `fleet/hosts/core.nas/pulumi/stack/storage/backup-b2.ts`. Kept as a
- * guard from when this lived in the shared chezmoi-sh-infra stack, where
+ * guard from when this lived in the shared `base` stack, where
  * other `b2:index/bucket:Bucket` resources (e.g. the PBS bucket, now in the
  * pbs-core project) had no file-lock retention, which this TrueNAS-specific
  * doc generator doesn't know how to describe. Buckets aren't parented under a TrueNAS

@@ -9,8 +9,8 @@ import { vaultSecretMetadata } from "@chezmoi.sh/pulumi-lib";
 ```
 
 This is a **library package, not a `ComponentResource` package** — it exports plain functions and interfaces, not Pulumi
-resources of its own. Consuming stacks depend on it through the **`file:` protocol**; the full rationale for that
-(Pulumi's runtime installs each stack with isolated plain `npm`, never the workspace root) lives in
+resources of its own. Consuming stacks depend on it through the **`workspace:*` protocol**; the details of the workspace
+
 [`catalog/pulumi/README.md`](../README.md).
 
 ## `vaultSecretMetadata(source, opts?)`
@@ -102,18 +102,15 @@ if either changes:
 
 ## Installation
 
-This is a **self-contained, `private: true` package** — it is **not published to any registry** and is **not added as an
-npm `workspace:*` dependency**. Consuming stacks depend on it through the **`file:` protocol**, the only protocol that
-resolves identically whether npm runs from the workspace root or in complete isolation inside a single stack directory
-(which is how Pulumi's runtime installs dependencies). The full rationale lives in
-[`catalog/pulumi/README.md`](../README.md).
+This is a **`private: true` package** — it is **not published to any registry**. Consuming stacks depend on it through
+the **`workspace:*` protocol** (see [`catalog/pulumi/README.md`](../README.md)).
 
 Add it to the consuming stack's `package.json`:
 
 ```json
 {
   "dependencies": {
-    "@chezmoi.sh/pulumi-lib": "file:../../../../../catalog/pulumi/lib"
+    "@chezmoi.sh/pulumi-lib": "workspace:*"
   }
 }
 ```

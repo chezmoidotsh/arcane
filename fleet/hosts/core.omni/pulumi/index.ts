@@ -12,10 +12,9 @@ const config = new pulumi.Config();
 // Kubernetes cluster, so the token isn't pushed to Vault here — Vault itself
 // runs inside rhodes.akn and can't be a dependency of something that has to
 // exist before it. It is written into nix/secrets/caddy.sops.json (a file owned by
-// this stack, read at LXC build time) at every `pulumi up`; it is also kept as a
-// stack output.
+// this stack, read at LXC build time) at every `pulumi up`.
 //
-// Moved from the chezmoi-sh-infra project with `pulumi state move`: the logical
+// Moved from the former `chezmoi-sh-infra` project (now `base`) with `pulumi state move`: the logical
 // name, the type and the parent chain (stack root) must stay as they are, or
 // the moved resources get replaced (and the token rotated).
 const caddyDns01Token = new Dns01TokenComponent("caddy-dns01-omni", {
