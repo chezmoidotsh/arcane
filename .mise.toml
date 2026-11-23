@@ -224,6 +224,17 @@ run = "bao login -method=oidc -path=pocket-id"
 description = "Log in to Vault with the CLI using administrative privileges"
 run = "bao login -method=oidc -path=pocket-id role=admin"
 
+# Called by the `enter` hook of the Pulumi stacks that use the vault provider: no-op while the session is valid.
+[tasks."bao:login:ensure"]
+description = "Log in to Vault as admin unless the current token is still valid"
+hide = true
+run = '''
+bao token lookup >/dev/null 2>&1 && exit 0
+msg="  !!  OpenBao token missing or expired, logging in as admin"
+if [ -t 2 ] && command -v gum >/dev/null 2>&1; then gum style --foreground 3 "$msg" >&2; else echo "$msg" >&2; fi
+bao login -no-print -method=oidc -path=pocket-id skip_browser=true role=admin
+'''
+
 # -----------------------------------------------------------------------------
 # Omni Machine Class Management
 # -----------------------------------------------------------------------------

@@ -26,3 +26,7 @@ node = "24"
 
 [env]
 PULUMI_STACK = "lungmen_akn.live"
+
+# This stack uses the vault provider: log in to OpenBao (admin) on entering the directory (see bao:login:ensure in the root .mise.toml).
+[hooks]
+enter = "mise run bao:login:ensure"

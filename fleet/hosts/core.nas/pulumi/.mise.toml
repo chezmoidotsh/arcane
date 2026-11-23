@@ -29,6 +29,10 @@ node = "24"
 [env]
 PULUMI_STACK = "nas_core.live"
 
+# This stack uses the vault provider: log in to OpenBao (admin) on entering the directory (see bao:login:ensure in the root .mise.toml).
+[hooks]
+enter = "mise run bao:login:ensure"
+
 [tasks."pulumi:diff"]
 description = "Preview pending changes for the current Pulumi stack"
 dir = "{{ config_root }}"
