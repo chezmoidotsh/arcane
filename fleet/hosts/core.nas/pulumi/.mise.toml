@@ -28,6 +28,8 @@ node = "24"
 
 [env]
 PULUMI_STACK = "nas_core.live"
+# TrueNAS rejects too many concurrent API calls ("Maximum number of concurrent calls"): cap Pulumi (pulumi:stack).
+PULUMI_PARALLEL = "10"
 
 # This stack uses the vault provider: log in to OpenBao (admin) on entering the directory (see bao:login:ensure in the root .mise.toml).
 [hooks]
