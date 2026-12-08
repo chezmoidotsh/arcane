@@ -99,8 +99,9 @@ OMNICONFIG = "{{ config_root }}/.mise/omni/omniconfig.yaml"
 # -----------------------------------------------------------------------------
 # Essential tools for Kubernetes cluster management and operations
 
-helm = "3" # Kubernetes package manager for deploying applications via charts
-# NOTE: kustomize requires helm 3.x, so we pin to major version 3
+helm = "3.22.1" # Kubernetes package manager for deploying applications via charts
+# NOTE: kustomize requires helm 3.x. Held at 3.22.1: 3.22.2 refuses the external $ref of the values schema of
+# catalog/helm/mutualized-cnpg-databases.
 krew = "latest"      # Kubectl plugin manager for extending functionality
 ksops = "latest"     # KSOPS plugin for Kustomize to handle SOPS-encrypted secrets
 kubectl = "latest"   # Kubernetes CLI for managing clusters and resources

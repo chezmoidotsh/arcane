@@ -51,7 +51,8 @@
     volumeUuid = "FC8AB851-5DC1-4F8B-80D2-A2CED576DAD2";
     retention = { metrics = "18M"; logs = "30d"; traces = "2d"; }; # <n>d, <n>w or <n>M
     allowedSources = [ "10.0.0.0/22" ]; # the homelab LAN
-    readOnlySources = [ "192.168.10.0/25" ]; # the Home VLAN: queries only
+    # Home and management VLANs: queries only
+    readOnlySources = [ "192.168.10.0/25" "192.168.2.0/24" "192.168.99.0/24" ];
   };
 
   # ── Host agent ─────────────────────────────────────────────────────────────
