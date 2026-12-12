@@ -83,8 +83,8 @@ dont il n'exporte que les sorties :
 | `access/users/`          | Comptes de service, un fichier par compte, avec l'ACL du dataset qu'il possède ; mots de passe publiés dans OpenBao                           |
 | `access/acls.ts`         | Modèles d'ACL NFS4 et affectation aux datasets sans propriétaire unique                                                                       |
 | `access/identities.ts`   | Lectures (pas des ressources) des identités TrueNAS préexistantes (`apps`, `builtin_users`)                                                   |
-| `apps.ts`                | Catalogue d'applications et applications `garage` et `nginx-proxy-manager`                                                                    |
-| `backup/cloudsync.ts`    | Buckets Backblaze B2 et tâches de synchronisation hors-site                                                                                   |
+| `apps/`                  | Catalogue d'applications et applications `garage` et `nginx-proxy-manager`                                                                    |
+| `storage/backup-b2.ts`   | Buckets Backblaze B2 et tâches de synchronisation hors-site                                                                                   |
 | `system/jobs.ts`         | Tâches cron : test S.M.A.R.T. quotidien, création du squelette de dossiers des espaces utilisateurs                                           |
 | `system/certificates.ts` | Demandes de signature (CSR) et jeton Cloudflare DNS-01 pour l'ACME                                                                            |
 | `system/network.ts`      | Nom d'hôte, passerelle, DNS, interfaces                                                                                                       |

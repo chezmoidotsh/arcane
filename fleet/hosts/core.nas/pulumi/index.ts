@@ -8,8 +8,8 @@
 // stack/system/       the appliance itself: network, services, alerts, certificates, cron jobs
 // stack/storage/      the zpools and their datasets, the SMB shares
 // stack/access/       who may read what: groups, users and their OpenBao SMB secrets, NFS4 ACL templates
-// stack/apps.ts       the TrueNAS Apps catalog, Garage and Nginx Proxy Manager
-// stack/backup/       the Backblaze B2 buckets and the cloud-sync tasks that feed them
+// stack/apps/         the TrueNAS Apps catalog, Garage and Nginx Proxy Manager (one file each)
+// stack/storage/backup-b2.ts  the Backblaze B2 buckets and the cloud-sync tasks that feed them
 //
 // The stack outputs are the same as chezmoi_sh.live exported for TrueNAS: the account passwords (read by hand,
 // see stack/access/users/README.md, and by scripts/bao:smb:drift-check) and nfs4AclAssignments
@@ -25,8 +25,10 @@ import "./stack/storage/zpools/zp1cs01";
 import "./stack/storage/zpools/zp1hs01";
 import "./stack/storage/zpools/zp1hs01-migrations-rsync";
 import "./stack/storage/shares";
-import "./stack/apps";
-import "./stack/backup/cloudsync";
+import "./stack/apps/catalog";
+import "./stack/apps/nginx-proxy-manager";
+import "./stack/apps/garage";
+import "./stack/storage/backup-b2";
 import {
 	mediaAclAssignment,
 	type Nfs4AclAssignment,
