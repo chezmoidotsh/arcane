@@ -124,6 +124,12 @@ lint:
       linters: [checkov]
       paths:
         - catalog/omni/manifests/**
+    - # Throwaway experiment manifests and scripts (docs/experiments) and the vendored bats helpers are not
+      # production code: the hardening/style rules of checkov and shellcheck do not apply to them.
+      linters: [checkov, shellcheck]
+      paths:
+        - docs/experiments/**
+        - .bats/**
     - # dist/ folders contain generated manifests — excluded from all linters (the compliance workflows run the OPA policies on them)
       linters:
         - actionlint
