@@ -185,6 +185,14 @@ cilium-hubble = "latest"
 [hooks]
 postinstall = '[ "$(uname -s)" != Darwin ] || { security find-generic-password -s fnox -a bws-access-token && security find-generic-password -s fnox -a bws-project-id; } >/dev/null 2>&1 || mise run bws:setup'
 
+# `pnpm install` for the whole workspace (Pulumi programs + catalog packages), run before any
+# `mise exec` / `mise run` when pnpm-lock.yaml or a package.json changed, or node_modules is missing.
+[deps.pnpm]
+auto = true
+run = "pnpm install --frozen-lockfile"
+sources = ["pnpm-lock.yaml", "pnpm-workspace.yaml", "fleet/*/pulumi/package.json", "fleet/*/*/pulumi/package.json", "catalog/pulumi/*/package.json", "catalog/pulumi/components/*/package.json"]
+outputs = ["node_modules/.pnpm/lock.yaml"]
+
 # =============================================================================
 # Tasks definition
 # =============================================================================
@@ -215,6 +223,17 @@ run = "bao login -method=oidc -path=pocket-id"
 [tasks."bao:login:admin"]
 description = "Log in to Vault with the CLI using administrative privileges"
 run = "bao login -method=oidc -path=pocket-id role=admin"
+
+# Called by the `enter` hook of the Pulumi stacks that use the vault provider: no-op while the session is valid.
+[tasks."bao:login:ensure"]
+description = "Log in to Vault as admin unless the current token is still valid"
+hide = true
+run = '''
+bao token lookup >/dev/null 2>&1 && exit 0
+msg="  !!  OpenBao token missing or expired, logging in as admin"
+if [ -t 2 ] && command -v gum >/dev/null 2>&1; then gum style --foreground 3 "$msg" >&2; else echo "$msg" >&2; fi
+bao login -no-print -method=oidc -path=pocket-id skip_browser=true role=admin
+'''
 
 # -----------------------------------------------------------------------------
 # Omni Machine Class Management

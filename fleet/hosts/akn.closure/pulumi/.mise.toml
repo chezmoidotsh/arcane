@@ -18,8 +18,23 @@
 # a specific version.
 # =============================================================================
 
+# Shared task `pulumi:outputs`, loaded here only so that it is visible in Pulumi project directories.
+[task_config]
+includes = ["../../../.mise/tasks-pulumi"]
+
 [tools]
 node = "24"
 
 [env]
 PULUMI_STACK = "closure_akn.live"
+
+[tasks."pulumi:diff"]
+description = "Preview pending changes for the current Pulumi stack"
+dir = "{{ config_root }}"
+run = "fnox exec -- pulumi:stack preview"
+
+[tasks."pulumi:apply"]
+description = "Apply pending changes to the current Pulumi stack"
+dir = "{{ config_root }}"
+interactive = true
+run = "fnox exec -- pulumi:stack up"
