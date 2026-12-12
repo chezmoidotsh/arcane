@@ -166,6 +166,8 @@ uv = "latest"                      # Extremely fast Python package and project m
 
 omnictl = "1.12.2"
 "github:Handfish/talos-pilot" = "0.1.11"
+"github:containers/kubernetes-mcp-server" = "latest" # MCP server for Kubernetes (task dev:mcp)
+"github:Nosmoht/talos-mcp-server" = "latest"         # MCP server for Talos, fed by an Omni talosconfig (task dev:mcp)
 
 # -----------------------------------------------------------------------------
 # Cilium Observability Tools

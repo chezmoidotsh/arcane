@@ -126,6 +126,7 @@ mise run bao:login                      # OIDC login to OpenBao (user role)
 mise run bao:login:admin                # OIDC login to OpenBao (admin role)
 mise run omni:machineclass:list         # List Omni machine classes (catalog/omni/machineclasses/)
 mise run omni:machineclass:diff         # Diff local machine-class definitions against Omni
+mise run dev:mcp [ro|rw|stop|status]    # Kubernetes + Talos (via Omni) MCP servers in background, read-only by default
 ```
 
 ## GitOps architecture
