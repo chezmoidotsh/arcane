@@ -205,8 +205,8 @@ versionner. `mise run lint` vérifie le reste. Les conventions de commit et de P
 - [TRUENAS.md](TRUENAS.md) : la référence générée (pools, datasets, partages, permissions, sauvegardes, reconstruction).
 - [Gérer l'état Pulumi](../../../docs/procedures/infrastructure/INF-20260705-00-Gerer-l-Etat-Pulumi-et-Importer-des-Ressources.md)
   : l'état de la stack est hébergé sur Garage, donc sur ce NAS.
-- [ADR-017](../../../docs/decisions/ADR-017-Conserver-une-Phrase-Secrete-Pulumi-par-Projet-et-Interdire-le-Partage-par-StackReference.md)
-  : la phrase secrète Pulumi par projet.
+- [ADR-017](../../../docs/archives/ADR-017-Conserver-une-Phrase-Secrete-Pulumi-par-Projet-et-Interdire-le-Partage-par-StackReference.md)
+  : une phrase secrète Pulumi par projet (déprécié, la phrase secrète est désormais partagée).
 - [`pulumi/stack/storage/zpools/README.md`](pulumi/stack/storage/zpools/README.md) : conventions ZFS et justification
   des plannings de sauvegarde.
 - [`pulumi/stack/access/users/README.md`](pulumi/stack/access/users/README.md) : conventions des comptes de service.

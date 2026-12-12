@@ -196,7 +196,7 @@ repasser ces étapes.
 
 7. Configurer le stockage `pbs` de Proxmox VE avec `pveBackupTokenId` et `pveBackupTokenSecret`, et la clé de l'étape 6.
    L'entrée `pve-storage-pbs` est une ressource de la pile `pve-01-core` : copier le secret dedans avec
-   `pulumi config set --secret pveBackupTokenSecret` (pas de `StackReference`, ADR-017). Les champs de l'interface et la
+   `pulumi config set --secret pveBackupTokenSecret` (pas de `StackReference`). Les champs de l'interface et la
    commande `pvesm add pbs` sont dans [`PROXMOX_BACKUP_SERVER.md`](PROXMOX_BACKUP_SERVER.md) (« Configuring Proxmox VE
    to use this datastore ») ; le port `8007` doit y être renseigné explicitement, sinon certaines versions de Proxmox VE
    répondent `401 Unauthorized` malgré de bons identifiants.
@@ -249,8 +249,8 @@ Le schéma d'architecture se modifie dans `architecture.d2`, puis `mise run diag
 - [Proxmox VE](../core.pve-01/PROXMOX-VE.md) : l'hyperviseur qui pousse les sauvegardes, et où se pilotent les
   restaurations.
 - [ADR-015](../../../docs/decisions/ADR-015-Migrer-Crossplane-vers-Pulumi.md) : pourquoi Proxmox reste hors de Pulumi.
-- [ADR-017](../../../docs/decisions/ADR-017-Conserver-une-Phrase-Secrete-Pulumi-par-Projet-et-Interdire-le-Partage-par-StackReference.md)
-  : pas de `StackReference` entre piles (la phrase secrète, elle, est désormais partagée par les piles de la flotte).
+- [ADR-017](../../../docs/archives/ADR-017-Conserver-une-Phrase-Secrete-Pulumi-par-Projet-et-Interdire-le-Partage-par-StackReference.md)
+  : une phrase secrète Pulumi par projet (déprécié, la phrase secrète est désormais partagée).
 - [Plan de reprise](../../../docs/plan-de-reprise/brouillon/Plan-de-Reprise-apres-Sinistre.md) : la remise en service de
   PBS dans la reprise après sinistre.
 - [Nommage des machines](../../../docs/reference/Nommage-des-Machines-Reference.md) : d'où vient le nom `pbs.core`.

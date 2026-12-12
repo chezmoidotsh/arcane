@@ -13,8 +13,8 @@ import { pbsStoreEncryptionKeyPath, pveBackupTokenSecret } from "../config";
 // pbs-core project (fleet/hosts/core.pbs/pulumi/stack/access/pve-backup.ts). The token ID is
 // fixed (`<userid>!<tokenName>`); the one-time secret is copied by hand from
 // pbs-core's `pveBackupTokenSecret` output into this stack's own secret config
-// (`pulumi config set --secret pveBackupTokenSecret`) -- no StackReference,
-// each project keeps its own passphrase (ADR-017). Rotating the token in
+// (`pulumi config set --secret pveBackupTokenSecret`) -- no StackReference.
+// Rotating the token in
 // pbs-core means updating this config value and applying this stack too.
 const pveBackupTokenId = "pve-backup@pbs!pve-storage";
 

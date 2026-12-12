@@ -74,9 +74,8 @@ d'un élément, OpenBao, l'arborescence cible) et [Nommage des machines](../refe
 
 La réponse devait donner une place à une machine multi-rôles, donner un nom à chaque machine, et rendre les chemins
 prévisibles pour ArgoCD (et, plus tard, pour un Pulumi Operator). Elle devait aussi se migrer élément par élément, avec
-trois contraintes réelles : un projet Pulumi ne change pas de nom sans migration d'état, chaque projet a sa phrase
-secrète
-([ADR-017](./ADR-017-Conserver-une-Phrase-Secrete-Pulumi-par-Projet-et-Interdire-le-Partage-par-StackReference.md)), et
+trois contraintes réelles : un projet Pulumi ne change pas de nom sans migration d'état, chaque projet avait sa phrase
+secrète ([ADR-017](../archives/ADR-017-Conserver-une-Phrase-Secrete-Pulumi-par-Projet-et-Interdire-le-Partage-par-StackReference.md), déprécié depuis : la phrase secrète est désormais unique), et
 le hub ArgoCD de `rhodes.akn` est amorcé à la main.
 
 L'argument central est que la clé de rangement est mauvaise : une vue par projet suppose qu'une machine appartient à un
@@ -117,9 +116,8 @@ d'assemblage pour comprendre un déploiement.
 
 ### Négatives
 
-- (-) **Une phrase secrète Pulumi de plus par pile créée** dans OpenBao
-  ([ADR-017](./ADR-017-Conserver-une-Phrase-Secrete-Pulumi-par-Projet-et-Interdire-le-Partage-par-StackReference.md)),
-  et des identifiants de fournisseurs à fournir par pile : c'est le prix durable d'un projet Pulumi par élément.
+- (-) **Des identifiants de fournisseurs à fournir par pile** : c'est le prix durable d'un projet Pulumi par élément.
+  La phrase secrète, elle, est unique ([ADR-017](../archives/ADR-017-Conserver-une-Phrase-Secrete-Pulumi-par-Projet-et-Interdire-le-Partage-par-StackReference.md), déprécié).
 
 ### Neutres
 
@@ -159,7 +157,7 @@ d'assemblage pour comprendre un déploiement.
   le modèle `src/` puis `dist/`, conservé.
 - [ADR-015 Migrer Crossplane vers Pulumi](./ADR-015-Migrer-Crossplane-vers-Pulumi.md) : la cible Pulumi Operator,
   différée.
-- [ADR-017 Une phrase secrète Pulumi par projet](./ADR-017-Conserver-une-Phrase-Secrete-Pulumi-par-Projet-et-Interdire-le-Partage-par-StackReference.md)
-  : la contrainte qui pèse sur l'éclatement de `chezmoi_sh`.
+- [ADR-017 Une phrase secrète Pulumi par projet (archivé)](../archives/ADR-017-Conserver-une-Phrase-Secrete-Pulumi-par-Projet-et-Interdire-le-Partage-par-StackReference.md)
+  : décision d'une phrase secrète par projet, dépréciée et archivée.
 - [ADR-022 Héberger l'appliance d'observabilité sur un Mac Studio dédié](./ADR-022-Heberger-l-Appliance-d-Observabilite-sur-un-Mac-Studio-Dedie.md)
   : la machine qui a révélé le problème, première à naître dans `fleet/`.
