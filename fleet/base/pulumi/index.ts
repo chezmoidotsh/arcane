@@ -9,5 +9,5 @@
 import "./stack/platform/oci";
 import "./stack/access/groups";
 
-export { chezmoiShCompartmentId } from "./stack/platform/oci";
 export { adminGroupId, familleGroupId, maisonGroupId } from "./stack/access/groups";
+export { chezmoiShCompartmentId } from "./stack/platform/oci";
