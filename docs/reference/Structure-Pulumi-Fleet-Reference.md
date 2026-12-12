@@ -51,15 +51,15 @@ Tous les projets partagent la même base :
 
 ### Fichiers d'un projet
 
-| Fichier               | Contenu                                                                                                                                                                                               |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Pulumi.yaml`         | Nom du projet, runtime, backend d'état.                                                                                                                                                               |
-| `Pulumi.<stack>.yaml` | Configuration de la stack, secrets chiffrés. Jamais recopié dans une page.                                                                                                                            |
-| `.mise.toml`          | `PULUMI_STACK=<stack>` et, **cible**, les tâches `pulumi:diff` et `pulumi:apply` (`scripts/pulumi:stack preview` et `up`). Aujourd'hui seuls `base`, `core.nas`, `core.pbs` et `core.pve-01` les ont. |
-| `package.json`        | Dépendances : `workspace:*` pour les paquets internes de `catalog/pulumi/`, `catalog:` pour les versions de `pnpm-workspace.yaml`.                                                                    |
-| `tsconfig.json`       | Configuration TypeScript.                                                                                                                                                                             |
-| `index.ts`            | Point d'entrée du programme. Son rôle dépend de la forme du projet.                                                                                                                                   |
-| `stack/`              | Forme complexe seulement : le programme, rangé par thème.                                                                                                                                             |
+| Fichier               | Contenu                                                                                                                                         |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Pulumi.yaml`         | Nom du projet, runtime, backend d'état.                                                                                                         |
+| `Pulumi.<stack>.yaml` | Configuration de la stack, secrets chiffrés. Jamais recopié dans une page.                                                                      |
+| `.mise.toml`          | `PULUMI_STACK=<stack>` et les tâches `pulumi:diff` et `pulumi:apply` (`scripts/pulumi:stack preview` et `up`), présentes dans tous les projets. |
+| `package.json`        | Dépendances : `workspace:*` pour les paquets internes de `catalog/pulumi/`, `catalog:` pour les versions de `pnpm-workspace.yaml`.              |
+| `tsconfig.json`       | Configuration TypeScript.                                                                                                                       |
+| `index.ts`            | Point d'entrée du programme. Son rôle dépend de la forme du projet.                                                                             |
+| `stack/`              | Forme complexe seulement : le programme, rangé par thème.                                                                                       |
 
 ### Forme simple
 
