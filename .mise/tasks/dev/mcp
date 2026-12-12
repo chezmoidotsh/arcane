@@ -1,0 +1,213 @@
+#!/usr/bin/env bash
+#MISE description="Run the Kubernetes and Talos (via Omni) MCP servers in the background (ro|rw|stop|status)"
+#USAGE arg "[action]" default="ro" help="ro: start read-only (default), rw: start read-write, stop, status" {
+#USAGE   choices "ro" "rw" "stop" "status"
+#USAGE }
+#
+# dev:mcp - local MCP servers giving an AI agent access to the clusters, read-only by default.
+#
+# Starts two MCP servers as detached background processes, bound to loopback only:
+#   kubernetes  http://127.0.0.1:8811/mcp  containers/kubernetes-mcp-server, uses $KUBECONFIG
+#   talos       http://127.0.0.1:8812/mcp  Nosmoht/talos-mcp-server, talosconfig fetched through Omni
+#
+# Usage:
+#   mise run dev:mcp            # same as `ro`
+#   mise run dev:mcp ro         # (re)start both servers read-only
+#   mise run dev:mcp rw         # (re)start both servers read-write
+#   mise run dev:mcp status     # per-server state: pid, mode, endpoint
+#   mise run dev:mcp stop       # stop both servers
+#
+# `ro` and `rw` always restart both servers, so switching ro <-> rw is just running the other action.
+# Read-only is enforced by each server itself (`read_only` in kubernetes.toml, TALOS_MCP_READ_ONLY
+# for Talos): it is their own switch for refusing mutating tools, not a restriction of the
+# credentials, which stay the same in both modes.
+#
+# Prerequisites:
+#   - Binaries installed by `mise install`: kubernetes-mcp-server, talos-mcp, omnictl.
+#   - omnictl logged in to Omni (check with `omnictl get clusters`).
+#   - $KUBECONFIG pointing to an existing file (set by mise; create it with
+#     `omnictl kubeconfig -c <cluster> --service-account --user admin -f "${KUBECONFIG}"`).
+#
+# State, all in .mise/mcp/ (git-ignored through `.mise/*`, created with owner-only permissions):
+#   kubernetes.pid, talos.pid  pid of each server, used to find it again on later runs
+#   kubernetes.log, talos.log  stdout+stderr of each server
+#   kubernetes.toml            generated config of the Kubernetes server
+#   talosconfig                generated talosconfig, merged from every Omni cluster
+#   mode                       mode of the current run (ro|rw), only displayed by `status`
+#
+# Env:
+#   TALOS_MCP_AUTH_TOKEN  bearer token the Talos server expects (default: dev-local). MCP clients
+#                         must send it as `Authorization: Bearer <token>`.
+set -euo pipefail
+umask 077
+
+# --- Configuration -----------------------------------------------------------------------------
+
+# State directory (pid files, logs, generated configs). Git-ignored via `.mise/*` in .gitignore.
+DIR="$(git rev-parse --show-toplevel)/.mise/mcp"
+
+# Network: every server listens on loopback only.
+HOST=127.0.0.1
+KUBERNETES_PORT=8811
+TALOS_PORT=8812
+READY_TIMEOUT=10 # seconds to wait for a freshly started server to listen
+
+# Omni clusters whose Talos credentials are merged into a single talosconfig.
+OMNI_CLUSTERS=(rhodes-akn lungmen-akn)
+
+# Bearer token expected by the Talos server (static: it is only reachable from loopback).
+# ponytail: override with TALOS_MCP_AUTH_TOKEN if loopback is not enough, per-session tokens if it ever is exposed.
+TOKEN="${TALOS_MCP_AUTH_TOKEN:-dev-local}"
+
+# Managed servers, as name:binary:port. `name` keys the pid/log files, `binary` is used to
+# recognise our own process (see running()).
+SERVICES=(
+  "kubernetes:kubernetes-mcp-server:${KUBERNETES_PORT}"
+  "talos:talos-mcp:${TALOS_PORT}"
+)
+
+# Requested action, from the `[action]` argument declared in the #USAGE header (ro, rw, stop, status).
+ACTION="${usage_action:-ro}"
+
+# --- Helpers -----------------------------------------------------------------------------------
+
+# Prints "dev:mcp: <message>" on stderr and aborts the whole task (the EXIT trap of start() still runs).
+die() {
+  echo "dev:mcp: $*" >&2
+  exit 1
+}
+
+# Prints the pid recorded for <name>, or nothing if there is no pid file (never fails under set -e).
+pid_of() { cat "${DIR}/$1.pid" 2>/dev/null || true; }
+
+# True if the pid file points to a live process that really is <bin> (guards against pid reuse).
+# A bare `kill -0` is not enough: after a reboot or a crash the recorded pid may belong to an
+# unrelated process, so the command line (`ps -o args`) must also contain the binary name.
+running() { # <name> <bin>
+  local pid
+  pid="$(pid_of "$1")"
+  [[ -n ${pid} && "$(ps -p "${pid}" -o args= 2>/dev/null)" == *"$2"* ]]
+}
+
+# --- Lifecycle ---------------------------------------------------------------------------------
+
+# Stops every managed server that is running and removes the pid files (stale ones included) and
+# the `mode` file, so a later `status` never reports the mode of a previous run.
+# Sends SIGTERM, waits up to 5s (50 x 0.1s) for a clean exit, then falls back to SIGKILL so a
+# wedged server cannot keep the port and make the next start fail. Prints "stopped <name>".
+stop() {
+  local entry name bin pid
+  for entry in "${SERVICES[@]}"; do
+    IFS=: read -r name bin _ <<<"${entry}"
+    if running "${name}" "${bin}"; then
+      pid="$(pid_of "${name}")"
+      kill "${pid}"
+      for _ in {1..50}; do kill -0 "${pid}" 2>/dev/null || break; sleep 0.1; done
+      if kill -0 "${pid}" 2>/dev/null; then kill -9 "${pid}"; fi
+      echo "stopped ${name}"
+    fi
+    rm -f "${DIR}/${name}.pid"
+  done
+  rm -f "${DIR}/mode"
+}
+
+# Prints one line per server: pid, mode and endpoint if running, "stopped" otherwise.
+# The mode comes from the `mode` file (last requested mode), "?" if it is missing.
+status() {
+  local entry name bin port mode
+  mode="$(cat "${DIR}/mode" 2>/dev/null || echo "?")"
+  for entry in "${SERVICES[@]}"; do
+    IFS=: read -r name bin port <<<"${entry}"
+    if running "${name}" "${bin}"; then
+      printf '%-11s running  pid %-6s mode %-3s http://%s:%s/mcp\n' "${name}" "$(pid_of "${name}")" "${mode}" "${HOST}" "${port}"
+    else
+      printf '%-11s stopped\n' "${name}"
+    fi
+  done
+}
+
+# Starts "$@" detached in the background, records its pid in ${DIR}/<name>.pid and logs to
+# ${DIR}/<name>.log, then polls (every 0.2s, up to READY_TIMEOUT) until <port> accepts a TCP
+# connection. Aborts with the log tail if the process dies first, or on timeout.
+# Env assignments placed before the call reach the process without showing up in `ps` (unlike
+# `env VAR=...`, whose arguments are visible to every local user): this is how the auth token
+# is passed to the Talos server, see start().
+launch() { # <name> <bin> <port> <cmd...>
+  local name=$1 bin=$2 port=$3
+  shift 3
+  nohup "$@" </dev/null >"${DIR}/${name}.log" 2>&1 &
+  echo $! >"${DIR}/${name}.pid"
+  for _ in $(seq $((READY_TIMEOUT * 5))); do
+    if ! running "${name}" "${bin}"; then
+      tail -n 15 "${DIR}/${name}.log" >&2
+      die "${name} exited at startup (full log: ${DIR}/${name}.log)"
+    fi
+    # Opening /dev/tcp is a bash builtin probe (no nc needed); the subshell closes the fd right away.
+    if (exec 3<>"/dev/tcp/${HOST}/${port}") 2>/dev/null; then return 0; fi
+    sleep 0.2
+  done
+  die "${name} is not listening on ${HOST}:${port} after ${READY_TIMEOUT}s (log: ${DIR}/${name}.log)"
+}
+
+# Rebuilds ${DIR}/talosconfig from scratch: the credentials of every cluster of OMNI_CLUSTERS,
+# merged into one file. It goes through Omni (omnictl, i.e. the user's Omni session) on purpose:
+# Talos is reached through the Omni API instead of node IPs directly. Aborts if omnictl fails.
+fetch_talosconfig() {
+  local c
+  rm -f "${DIR}/talosconfig"
+  for c in "${OMNI_CLUSTERS[@]}"; do
+    omnictl talosconfig --cluster "${c}" --merge "${DIR}/talosconfig" >/dev/null ||
+      die "omnictl talosconfig failed for ${c} (not logged in to Omni? try: omnictl get clusters)"
+  done
+}
+
+# (Re)starts both servers in <mode>: stops any running instance first, so ro <-> rw is a restart.
+# Read-only means: Kubernetes server `read_only = true` in its generated config, Talos server
+# TALOS_MCP_READ_ONLY=true; each one then refuses its mutating tools. Prints `status` on success.
+start() { # <ro|rw>
+  local mode=$1 ro=true entry bin
+  [[ ${mode} == rw ]] && ro=false
+
+  # Check prerequisites before touching anything, so a failure leaves running servers alone.
+  for entry in "${SERVICES[@]}"; do
+    IFS=: read -r _ bin _ <<<"${entry}"
+    command -v "${bin}" >/dev/null || die "${bin} not found (mise install)"
+  done
+  command -v omnictl >/dev/null || die "omnictl not found (mise install)"
+  [[ -f ${KUBECONFIG:-} ]] || die "no kubeconfig at '${KUBECONFIG:-}' (omnictl kubeconfig -c <cluster> --service-account --user admin -f \"\${KUBECONFIG}\")"
+
+  stop
+  mkdir -p "${DIR}"
+  # Leave nothing half-started if any step below fails: the first server may already be up when
+  # the second one (or the Omni fetch) fails, and would otherwise run in a mode nobody asked for.
+  # Cleared once both servers are ready.
+  trap 'stop >/dev/null' EXIT
+  echo "${mode}" >"${DIR}/mode"
+  fetch_talosconfig
+
+  # Kubernetes server config: listens on loopback and talks to the cluster with $KUBECONFIG.
+  cat >"${DIR}/kubernetes.toml" <<TOML
+port = "${KUBERNETES_PORT}"
+bind_address = "${HOST}"
+read_only = ${ro}
+kubeconfig = "${KUBECONFIG}"
+TOML
+
+  launch kubernetes kubernetes-mcp-server "${KUBERNETES_PORT}" kubernetes-mcp-server --config "${DIR}/kubernetes.toml"
+  # The Talos server is configured through env only. The assignments are placed before `launch`
+  # (not passed as `env VAR=... cmd`) so the token never appears in the process arguments.
+  TALOSCONFIG="${DIR}/talosconfig" TALOS_MCP_READ_ONLY="${ro}" TALOS_MCP_HTTP_ADDR="${HOST}:${TALOS_PORT}" TALOS_MCP_AUTH_TOKEN="${TOKEN}" \
+    launch talos talos-mcp "${TALOS_PORT}" talos-mcp
+
+  trap - EXIT
+  status
+}
+
+# --- Entry point -------------------------------------------------------------------------------
+
+# mise validates the action through `choices` in the #USAGE header, so no default branch is needed.
+case "${ACTION}" in
+  ro | rw) start "${ACTION}" ;;
+  stop) stop ;;
+  status) status ;;
+esac
