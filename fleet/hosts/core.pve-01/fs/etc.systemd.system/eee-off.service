@@ -1,0 +1,12 @@
+[Unit]
+Description=Disable Energy-Efficient Ethernet on the physical NICs (eno2 dropped to 100 Mb/s in link flaps)
+After=network.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/ethtool --set-eee eno1 eee off
+ExecStart=/usr/sbin/ethtool --set-eee eno2 eee off
+
+[Install]
+WantedBy=multi-user.target

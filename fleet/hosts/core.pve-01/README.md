@@ -132,11 +132,23 @@ Les fichiers de l'hôte, installés à la main (voir la
   de CPU par passage pour dix VM, contre environ 0,1 s ici). Seuls les échecs sont journalisés. À retirer quand le
   correctif sera dans l'extension (patch qemu-devel non fusionné « qga: don't busy-loop writing to virtio-serial when
   host disconnected », 2026-07, qui attend `POLLOUT` au lieu de réessayer).
+- **`eee-off`** : unité systemd `oneshot` (`RemainAfterExit`, après `network.target`) qui lance
+  `ethtool --set-eee <carte> eee off` sur `eno1` et `eno2`, les deux cartes physiques (pilote `igb`). Le 2026-12-11,
+  entre environ 01h30 et 02h17 (heure de Paris, l'horloge de l'hôte est en UTC), `eno2`, l'uplink du pont `vmbr1`
+  (VLAN-aware), a journalisé environ 32 cycles « NIC Link is Down/Up » de 2 à 8 secondes en 45 minutes, puis est restée
+  à 100 Mb/s. La même chose était arrivée à `eno1` le 2026-12-01 et à `eno2` le 2026-12-06 (pertes de lien, puis repli à
+  100 Mb/s). Les compteurs d'erreurs de la liaison sont presque nuls (1 erreur CRC, 2 erreurs de réception) : c'est le
+  lien qui tombe, pas les trames qui sont corrompues. L'Energy-Efficient Ethernet (EEE, 802.3az) était « enabled -
+  inactive » sur les deux cartes ; le désactiver et relancer l'autonégociation a ramené `eno2` à 1000 Mb/s le
+  2026-12-12. **C'est une hypothèse, pas une cause confirmée** : l'EEE est une cause classique de liens gigabit
+  instables, mais la panne peut aussi venir des ports de la passerelle. À retirer quand quelques jours sans coupure
+  auront confirmé ou réfuté l'hypothèse (si le lien retombe malgré l'EEE coupé, la piste est ailleurs).
 
 ```text
 fs/
 ├── etc.otelcol-contrib/config.yaml                                   -> /etc/otelcol-contrib/config.yaml
 ├── etc.systemd.system.otelcol-contrib.service.d/override.conf        -> /etc/systemd/system/otelcol-contrib.service.d/override.conf
+├── etc.systemd.system/eee-off.service                                -> /etc/systemd/system/eee-off.service
 ├── etc.systemd.system/qga-ping.{service,timer}                       -> /etc/systemd/system/
 └── usr.local.sbin/qga-ping                                           -> /usr/local/sbin/qga-ping
 ```
