@@ -1,9 +1,9 @@
 import { SopsFile } from "@chezmoi.sh/pulumi-sops-file";
 import * as pulumi from "@pulumi/pulumi";
 
-import { minecraftOidcClientId, minecraftOidcClientSecret } from "./access/pocket-id";
+import { minecraftOidcClientId, minecraftOidcClientSecret } from "./access/oidc";
 import { tailscaleAuthKey } from "./access/tailscale";
-import { backupsKeyId, backupsKeySecret, resticRepository } from "./platform/b2-backups";
+import { backupsKeyId, backupsKeySecret, resticRepository } from "./storage/backup-b2";
 
 // The contract with nix/: everything the host reads from this stack, and nothing else.
 // Each key matches a `sops.secrets.<key>` of nix/ (configuration.nix, modules/backup.nix, modules/pelican.nix).
