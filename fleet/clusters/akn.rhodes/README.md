@@ -126,8 +126,8 @@ plus changer une fois le nœud enregistré.
 Tout ce qui vit hors du cluster est dans `pulumi/` (projet `rhodes-akn`, pile `rhodes_akn.live`) : les jetons Cloudflare
 de cert-manager, l'accès Kubernetes et les montages KV d'OpenBao, les clients OIDC de Pocket-Id, les ressources Pangolin
 (Pocket-Id, Grafana, MCP), les comptes de service Grafana, les identifiants Proxmox et les jetons liés à CloudNative-PG.
-La clé de configuration `recovery` (`true` pendant une reprise) désactive ce qui dépend d'OpenBao tant qu'il n'est pas
-relevé. Le projet s'applique avec `pulumi preview` puis `pulumi up` dans `pulumi/`, après `mise run bao:login` ; la phrase
+La clé de configuration booléenne `isOpenbaoReady` (`true` par défaut, `false` pendant une reprise) désactive ce qui dépend
+d'OpenBao tant qu'il n'est pas relevé. Le projet s'applique avec `pulumi preview` puis `pulumi up` dans `pulumi/`, après `mise run bao:login` ; la phrase
 secrète et les identifiants des fournisseurs viennent de Bitwarden via fnox, déclarés dans `.fnox.toml`.
 
 Les secrets viennent d'OpenBao par External Secrets (montage `rhodes.akn/`, rôle `rhodes.akn-eso-role`). Les seuls qui

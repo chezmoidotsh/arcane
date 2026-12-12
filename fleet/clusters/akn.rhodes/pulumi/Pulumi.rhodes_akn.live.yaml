@@ -2,7 +2,6 @@ encryptionsalt: v1:wM1AygltLQI=:v1:2OnFsdw1JIV8tKtp:VFwkwRdsGE/TZa/sX62QeFqmkmd1
 config:
   garage:endpoint: https://admin.s3.chezmoi.sh
   kubernetes:context: omni-rhodes-akn
-  rhodes-akn:recovery: "false"
   rhodes-akn:cloudflare_account_id:
     secure: v1:sTZSQ/kNh5xTP3CW:sZWxubkqgfA5WBk4yNxqn9fK/zXJa7dlcoWj/Er4SuSfOVfFEXA7Mq6c2wWZV7P2
   rhodes-akn:cloudflare_zone_id:
