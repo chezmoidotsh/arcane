@@ -100,7 +100,7 @@ const slackWebhook = new pbs.WebhookNotification("pbs-notify-slack", {
 });
 
 // Routes every prune/verify/GC notification from the datastore (see
-// ../datastore/datastore.ts) to Slack. PBS emits `info` on success too, but at this
+// ../storage/datastore.ts) to Slack. PBS emits `info` on success too, but at this
 // volume (one datastore, nightly/weekly jobs) the noise is worth it:
 // filtering to `warning`/`error` only risks silently missing a failure that
 // was never surfaced.
