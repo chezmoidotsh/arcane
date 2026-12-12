@@ -16,7 +16,7 @@ provisionnement Pulumi, l'installation de NixOS avec `nixos-anywhere` et la conf
 
 La stack Pulumi de `pulumi/` provisionne les ressources OCI (compartiment, VCN, sous-réseau, NSG, instance), les
 enregistrements DNS, le bucket B2, la clé Tailscale ainsi que le groupe `minecraft`, le client OIDC et le secret du
-client dans Pocket-Id (`stack/access/pocket-id.ts`). L'instance démarre sur une image Ubuntu standard, avec uniquement une clé
+client dans Pocket-Id (`stack/access/oidc.ts`). L'instance démarre sur une image Ubuntu standard, avec uniquement une clé
 SSH injectée par cloud-init (configuration Pulumi `ssh_authorized_keys`). NixOS est ensuite installé par-dessus avec
 `nixos-anywhere`, la seule étape manuelle. Le guide jumeau [Initialiser Horn](Initialiser-Horn.md) suit le
 même schéma pour le VPS `horn.akn`.
@@ -65,13 +65,13 @@ Si OCI répond `Out of host capacity`, réessayer plus tard (limite connue des i
 
 ### 2. Groupe et client OIDC Pocket-Id
 
-`stack/access/pocket-id.ts` déclare le groupe `minecraft` et le client OIDC `Minecraft` (callback
+`stack/access/oidc.ts` déclare le groupe `minecraft` et le client OIDC `Minecraft` (callback
 `https://minecraft.chezmoi.sh/auth/oauth/callback/pocketid`, confidentiel, **PKCE désactivé** car le plugin Pocket ID de
 Pelican n'envoie pas de `code_challenge`, groupes autorisés `admin` et `minecraft`). Pelican authentifie les
 utilisateurs par ce client (plugin installé par NixOS, étape 6).
 
 Le groupe et le client existent déjà dans Pocket-Id (créés à la main avant cette stack) et sont maintenant dans le
-state de la stack. L'UUID du client est une entrée (`clientId`) de `stack/access/pocket-id.ts` : sans elle, Pulumi
+state de la stack. L'UUID du client est une entrée (`clientId`) de `stack/access/oidc.ts` : sans elle, Pulumi
 remplacerait le client par un autre, avec un nouvel identifiant. Le secret du client est généré par une ressource
 `OidcClientSecret` et écrit dans `secrets/exusiai.sops.json`.
 
@@ -92,7 +92,7 @@ remplacement (`replace`) du client ou du groupe, s'arrêter : un UUID ou un cham
 3. Une fois Pelican démarré, vérifier que la connexion à `https://minecraft.chezmoi.sh/` avec Pocket-Id fonctionne.
 
 Installation initiale (rien n'existe encore dans Pocket-Id) : créer le groupe et le client à la main dans l'interface
-avec les valeurs ci-dessus, renseigner l'UUID du client dans `minecraftClientUuid` de `stack/access/pocket-id.ts`, importer le groupe et le client dans le state (`pulumi import`), puis suivre la même procédure.
+avec les valeurs ci-dessus, renseigner l'UUID du client dans `minecraftClientUuid` de `stack/access/oidc.ts`, importer le groupe et le client dans le state (`pulumi import`), puis suivre la même procédure.
 
 ### 3. Préparer la clé d'hôte et les secrets
 

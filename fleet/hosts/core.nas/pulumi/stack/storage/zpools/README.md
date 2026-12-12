@@ -61,9 +61,9 @@ and retention windows — _why_ these specific values, not what they currently a
 
 Layer 3 (remote sync) spans two separate files that are easy to conflate:
 
-- `../cloudsync.ts` declares the CloudSync **jobs**: which dataset gets pushed, on what schedule, in which
+- `../backup-b2.ts` declares the CloudSync **jobs**: which dataset gets pushed, on what schedule, in which
   direction/mode (PUSH/SYNC). This is the "what and when" of the sync.
-- `../cloudsync.ts` also declares the target **buckets**: where that data lands and how long it stays there.
+- `../backup-b2.ts` also declares the target **buckets**: where that data lands and how long it stays there.
   `isFileLockEnabled` stays `true` on both — Backblaze B2 never allows disabling it once set, so flipping it to `false`
   would force a bucket replacement — but no `defaultRetention` is configured, so the lock holds no files by default and
   the SYNC-mode jobs can freely delete/overwrite superseded versions. A 60-day lifecycle rule still prunes those
@@ -190,7 +190,7 @@ Declaring them separately keeps the abstraction boundaries clean and the compone
 ### Import Pattern
 
 Pools are declared in zp1cs01.ts and zp1hs01.ts but NOT re-exported from an index file. This prevents the zpool
-resources themselves from being included in stack outputs (which would be massive). Other files (`apps.ts`, `shares.ts`)
+resources themselves from being included in stack outputs (which would be massive). Other files (`apps/`, `shares.ts`)
 import pools directly; `toolbox/truenas-docs/generate.ts` reads pool state from the Pulumi stack export instead. They
 import as follows:
 
@@ -204,6 +204,6 @@ This pattern allows lookups of dataset resources by path while keeping the stack
 ## Related Resources
 
 - **Shares**: `../shares.ts` — NFS share declarations tied to specific datasets
-- **Apps**: `../apps.ts` — application configurations using datasets for storage
-- **Backups**: `../cloudsync.ts` (B2 buckets, File Lock, lifecycle rules, and CloudSync jobs)
+- **Apps**: `../apps/` — application configurations using datasets for storage
+- **Backups**: `../backup-b2.ts` (B2 buckets, File Lock, lifecycle rules, and CloudSync jobs)
 - **Documentation**: `toolbox/truenas-docs/generate.ts` — auto-generated pool/dataset reference

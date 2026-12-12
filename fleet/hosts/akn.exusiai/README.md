@@ -78,7 +78,7 @@ Pulumi (`pulumi/`, projet `exusiai-akn`, pile `exusiai_akn.live`) provisionne le
 sous-réseau dédiés (distincts de ceux de `horn.akn`), l'instance A1.Flex (1 OCPU, 6 Go, démarrée sur une image Ubuntu
 qui sert seulement d'amorce, que NixOS remplace), le NSG, les enregistrements DNS, le bucket B2 et sa clé limitée à ce
 bucket, ainsi que la clé Tailscale du premier démarrage. Le groupe `minecraft` et le client OIDC de Pocket-Id sont
-déclarés dans `stack/access/pocket-id.ts`, qui les importe (ils existaient avant la pile). Le secret du client est un secret de
+déclarés dans `stack/access/oidc.ts`, qui les importe (ils existaient avant la pile). Le secret du client est un secret de
 pile : le régénérer remplace l'ancien côté Pocket-Id, et `pulumi up` réécrit `exusiai.sops.json`, qu'il faut redéployer.
 
 NixOS (`nix/`) expose deux sorties de flake, `exusiai-akn-aarch64` (OCI A1, UEFI, production) et `exusiai-akn-x86_64`

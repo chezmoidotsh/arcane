@@ -4,7 +4,7 @@ import * as pulumi from "@pulumi/pulumi";
 import {
 	pangolinOidcClient,
 	pangolinOidcClientSecret,
-} from "../access/pocket-id";
+} from "../../access/oidc";
 import { chezmoiShOrg } from "./org";
 
 // Lets chezmoi.sh org members log into the Pangolin dashboard via Pocket-Id

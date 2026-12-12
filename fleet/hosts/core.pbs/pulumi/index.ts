@@ -5,15 +5,15 @@
 // Cloudflare token). Moving a file never changes a URN: only these three things do.
 //
 // stack/config.ts               every input of the program
-// stack/datastore/              the S3-backed datastore (B2 bucket and key, S3 endpoint, datastore) and its jobs
+// stack/storage/              the S3-backed datastore (B2 bucket and key, S3 endpoint, datastore) and its jobs
 // stack/access/                 who talks to PBS: the pve-backup account and token, the ACME DNS-01 token
-// stack/notifications/          where PBS tells us what happened (Slack)
-import "./stack/datastore/datastore";
-import "./stack/datastore/jobs";
+// stack/system/alerts.ts          where PBS tells us what happened (Slack)
+import "./stack/storage/datastore";
+import "./stack/storage/jobs";
 import "./stack/access/pve-backup";
 import "./stack/access/acme";
-import "./stack/notifications/slack";
+import "./stack/system/alerts";
 
 export { pbsDns01Token } from "./stack/access/acme";
 export { pveBackupTokenId, pveBackupTokenSecret } from "./stack/access/pve-backup";
-export { pbsDatastoreName } from "./stack/datastore/datastore";
+export { pbsDatastoreName } from "./stack/storage/datastore";

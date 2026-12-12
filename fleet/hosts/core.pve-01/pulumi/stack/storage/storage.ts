@@ -60,7 +60,7 @@ export const pbsStorage = new proxmox.StoragePbs(
 		encryptionKey: readStoragePbsEncryptionKey(),
 		contents: ["backup"],
 		// Retention is handled centrally by the datastore's own PruneJob
-		// (fleet/hosts/core.pbs/pulumi/stack/datastore/jobs.ts), not per-job on the Proxmox VE
+		// (fleet/hosts/core.pbs/pulumi/stack/storage/jobs.ts), not per-job on the Proxmox VE
 		// side -- see fleet/hosts/core.pbs/README.md, "Access model",
 		// "No Datastore.Prune on this token, on purpose". `keepAll` here
 		// mirrors that: this storage entry itself applies no retention.

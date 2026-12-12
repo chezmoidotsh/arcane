@@ -306,7 +306,7 @@ export interface BucketDoc {
 	 * lock enabled but no default retention configured. For this stack's
 	 * buckets that absence is deliberate (a retention hold would block the
 	 * SYNC jobs from pruning superseded versions — see
-	 * `fleet/hosts/core.nas/pulumi/cloudsync.ts`), so render it, don't fail on it.
+	 * `fleet/hosts/core.nas/pulumi/stack/storage/backup-b2.ts`), so render it, don't fail on it.
 	 */
 	retentionDays?: number;
 	lifecycleDeleteDays: number;
@@ -314,7 +314,7 @@ export interface BucketDoc {
 
 /**
  * Logical (Pulumi resource) names of the B2 buckets that actually back
- * TrueNAS, i.e. the ones defined in `fleet/hosts/core.nas/pulumi/cloudsync.ts`. Kept as a
+ * TrueNAS, i.e. the ones defined in `fleet/hosts/core.nas/pulumi/stack/storage/backup-b2.ts`. Kept as a
  * guard from when this lived in the shared chezmoi-sh-infra stack, where
  * other `b2:index/bucket:Bucket` resources (e.g. the PBS bucket, now in the
  * pbs-core project) had no file-lock retention, which this TrueNAS-specific

@@ -265,10 +265,10 @@ each bucket's lifecycle window):
 #### Where are the backups stored
 
 - `nas-backup-4e6b1351` -- file lock **deliberately neutralized** (enabled with no default retention -- a retention hold
-  would block the SYNC jobs below from pruning superseded versions; see `pulumi/cloudsync.ts`), 60-day lifecycle
+  would block the SYNC jobs below from pruning superseded versions; see `pulumi/stack/storage/backup-b2.ts`), 60-day lifecycle
   prune.
 - `nas-backup-50a30f2b` -- file lock **deliberately neutralized** (enabled with no default retention -- a retention hold
-  would block the SYNC jobs below from pruning superseded versions; see `pulumi/cloudsync.ts`), 60-day lifecycle
+  would block the SYNC jobs below from pruning superseded versions; see `pulumi/stack/storage/backup-b2.ts`), 60-day lifecycle
   prune.
 
 #### What is backed up and when

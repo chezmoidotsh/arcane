@@ -12,12 +12,12 @@ and [`core.pbs`](../hosts/core.pbs/README.md) (`pbs-core`).
 
 ## What's managed here
 
-| File (`pulumi/`)                     | Responsibility                                                                                                                                                      |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `index.ts`                           | Entry point — imports the modules and re-exports the outputs read from outside (no logic)                                                                           |
-| `stack/config.ts`                    | Every input of the program (Pulumi config and `process.env`), read once                                                                                             |
-| `stack/cloud/oci.ts`                 | Parent OCI compartment `chezmoi.sh`; its id (`chezmoiShCompartmentId`) is read by the `horn.akn` and `exusiai.akn` stacks                                           |
-| `stack/identity/pocket-id.ts`        | The Pocket-Id groups; their ids are read by the `pocket-id` stacks of the clusters and hosts (`StackReference` to `organization/base/base.live`, output names kept) |
+| File (`pulumi/`)         | Responsibility                                                                                                                                                      |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.ts`               | Entry point — imports the modules and re-exports the outputs read from outside (no logic)                                                                           |
+| `stack/config.ts`        | Every input of the program (Pulumi config and `process.env`), read once                                                                                             |
+| `stack/platform/oci.ts`  | Parent OCI compartment `chezmoi.sh`; its id (`chezmoiShCompartmentId`) is read by the `horn.akn` and `exusiai.akn` stacks                                           |
+| `stack/access/groups.ts` | The Pocket-Id groups; their ids are read by the `pocket-id` stacks of the clusters and hosts (`StackReference` to `organization/base/base.live`, output names kept) |
 
 The Cloudflare DNS-01 token of the observability stack moved to [`akn.ptilopsis`](../hosts/akn.ptilopsis/README.md)
 (`ptilopsis-akn`); its Tailscale OAuth client is gone with the CT 103.

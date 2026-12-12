@@ -294,7 +294,7 @@ Overlay de l'organisation Pangolin (adressage WireGuard applicatif hébergé sur
 | Sous-réseau de l'org Pangolin `chezmoi-sh`   | `172.16.1.0/24` | Overlay WireGuard des sites Newt       |
 | Sous-réseau utilitaire de l'org `chezmoi-sh` | `172.16.2.0/24` | Sous-réseau utilitaire Pangolin/Gerbil |
 
-Provisionné par Pulumi : `fleet/hosts/akn.horn/pulumi/stack/pangolin/org.ts`. Valeurs fixées à la création de
+Provisionné par Pulumi : `fleet/hosts/akn.horn/pulumi/stack/apps/pangolin/org.ts`. Valeurs fixées à la création de
 l'organisation, non modifiables ensuite. Même raisonnement que pour le VCN : tunnel uniquement, jamais routé.
 
 ## Règles de pare-feu

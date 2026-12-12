@@ -10,7 +10,7 @@ const config = new pulumi.Config();
 export const cloudflareAccountId = config.requireSecret("cloudflare_account_id");
 export const cloudflareZoneId = config.requireSecret("cloudflare_zone_id");
 
-// Garage app settings (stack/apps.ts).
+// Garage app settings (stack/apps/garage.ts).
 export const garageAdminToken = config.requireSecret("garage_admin_token");
 export const garageRpcSecret = config.requireSecret("garage_rpc_secret");
 export const garageWebUiPassword = config.requireSecret("garage_web_ui_password");

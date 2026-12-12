@@ -9,6 +9,6 @@ const config = new pulumi.Config();
 export const cloudflareAccountId = config.requireSecret("cloudflare_account_id");
 export const cloudflareZoneId = config.requireSecret("cloudflare_zone_id");
 
-// Slack incoming webhook (stack/notifications/slack.ts). It lives in a SOPS file that this stack, which runs
+// Slack incoming webhook (stack/system/alerts.ts). It lives in a SOPS file that this stack, which runs
 // upstream of any cluster, cannot read: copied by hand.
 export const notificationsSlackWebhookUrl = config.requireSecret("notificationsSlackWebhookUrl");
