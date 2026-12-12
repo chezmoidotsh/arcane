@@ -161,11 +161,11 @@ workers où tourne external-dns : Cilium résout ce trafic avec l'identité `rem
 `toEntities: host` ne correspond jamais. Même schéma que
 `catalog/kubernetes/cloudnative-pg/kustomize/cnpg.cluster-policy.allow-to-kubernetes-api.yaml`.
 
-### Étape 3 — Passer Pulumi en mode recovery
+### Étape 3 — Désactiver la phase Vault de Pulumi
 
 > [!IMPORTANT]\
-> `recovery` doit valoir `true` ici, et non sa valeur normale (non définie ou `false`). `stack/vault.ts` place chaque
-> ressource côté Vault derrière `if (!config.getBoolean("recovery"))` : sans cela, ce `pulumi up` tenterait aussi de
+> `isOpenbaoReady` doit valoir `false` ici, et non sa valeur normale (non définie, donc `true`). `stack/system/vault.ts` place
+> chaque ressource côté Vault derrière `if (isOpenbaoReady)` : sans cela, ce `pulumi up` tenterait aussi de
 > réconcilier ces ressources avec un OpenBao qui n'existe pas encore sur le nouveau cluster, et échouerait avant même la
 > restauration d'OpenBao.
 
@@ -189,16 +189,16 @@ kubectl --context ${CLUSTER_CONTEXT} create namespace pocket-id --dry-run=client
 kubectl --context ${CLUSTER_CONTEXT} create namespace o11y --dry-run=client -o yaml | kubectl --context ${CLUSTER_CONTEXT} apply --server-side -f -
 
 cd fleet/clusters/akn.rhodes/pulumi
-pulumi config set recovery true
+pulumi config set isOpenbaoReady false
 pulumi up --refresh --parallel 15
 ```
 
 Ce `pulumi up` crée `cnpg-backup-credentials` dans les namespaces `vault`, `pocket-id` et `o11y`
-(`stack/cloudnative-pg.ts`, une écriture directe par le provider Kubernetes, non conditionnée par `recovery`) : les
+(`stack/cloudnative-pg.ts`, une écriture directe par le provider Kubernetes, non conditionnée par `isOpenbaoReady`) : les
 identifiants S3 dont les restaurations CNPG des étapes 5 et 6 ont besoin pour que l'opérateur CNPG déployé à l'étape 2
 ait de quoi restaurer. À faire une seule fois, ici ; les guides de composants ne le répètent plus. Le même `pulumi up`
 écrit aussi le jeton Cloudflare DNS-01 de cert-manager en `Secret` Kubernetes direct dans `cert-manager-system`
-(`stack/cert-manager.ts`, non conditionné par `recovery`) : cert-manager est donc fonctionnel dès l'étape 2, sans
+(`stack/cert-manager.ts`, non conditionné par `isOpenbaoReady`) : cert-manager est donc fonctionnel dès l'étape 2, sans
 attendre l'étape 7.
 
 Ce même `pulumi up` crée aussi l'identité Proxmox `kubernetes-cloud-provider@pve` et livre le `Secret`
@@ -273,9 +273,9 @@ cache des résolveurs DNS.
 Retirer ces entrées dès que la résolution DNS normale vers `rhodes.akn` est confirmée correcte, sans les laisser en
 place indéfiniment.
 
-### Étape 7 — Repasser le drapeau `recovery` de Pulumi à `false`
+### Étape 7 — Réactiver la phase Vault de Pulumi
 
-Qu'OpenBao soit joignable et descellé (étape 5) est le signal pour sortir Pulumi du mode recovery. Ce `pulumi up` parle
+Qu'OpenBao soit joignable et descellé (étape 5) est le signal pour réactiver la phase Vault de Pulumi. Ce `pulumi up` parle
 directement à Vault (création du backend d'authentification d'ESO, du montage KV, du rôle, et du backend
 d'authentification SSO de Pocket-Id) : son provider Vault doit donc s'authentifier. Exporter le même token root que
 celui de l'étape 5 :
@@ -285,7 +285,7 @@ export VAULT_ADDR=http://localhost:8200   # ou https://vault.chezmoi.sh si la Ga
 read -rs -p "Token root : " VAULT_TOKEN && export VAULT_TOKEN   # saisie masquée, hors historique du shell
 
 cd fleet/clusters/akn.rhodes/pulumi
-pulumi config set recovery false
+pulumi config rm isOpenbaoReady
 pulumi up --refresh --parallel 15
 ```
 
@@ -334,7 +334,7 @@ supplémentaire ne devrait être nécessaire.
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
 | CNI, CSI, CCM                       | `cilium status --wait` et la liste de validation de la procédure OMNI-20260721-00 passent                                                                                            | 1 et 2, contrôlées à l'étape 4 |
 | ESO et opérateur CNPG démarrés      | `kubectl get pods -n external-secrets-system` et `-n cloudnative-pg-system` montrent `Running` (le `ClusterSecretStore vault.chezmoi.sh` reste en échec jusqu'à l'étape 5 : attendu) | 2, contrôlées à l'étape 4      |
-| Pulumi en mode recovery             | `pulumi config get recovery` renvoie `true` ; `cnpg-backup-credentials` existe dans les namespaces `vault`, `pocket-id` et `o11y`                                                    | 3                              |
+| Phase Vault de Pulumi désactivée    | `pulumi config get isOpenbaoReady` renvoie `false` ; `cnpg-backup-credentials` existe dans les namespaces `vault`, `pocket-id` et `o11y`                                             | 3                              |
 | OpenBao                             | vérifications rapides de [Restaurer OpenBao](Restaurer-OpenBao.md)                                                                                                                   | 5                              |
 | Pocket-Id                           | vérifications rapides de [Restaurer Pocket-Id](Restaurer-Pocket-Id.md)                                                                                                               | 6                              |
 | ESO entièrement synchronisé         | `kubectl get externalsecret -A` montre `SecretSynced`, pas `SecretSyncedError`                                                                                                       | 7                              |
