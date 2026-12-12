@@ -174,8 +174,11 @@ if (withPangolin) {
 ```
 
 Déroulement : `pulumi config set pangolin false`, premier `pulumi up`, installation de l'hôte, puis
-`pulumi config rm pangolin` et second `pulumi up`. Le drapeau `recovery` de `rhodes.akn` fonctionne à l'inverse (`true`
-saute des fichiers) et sa condition est dans un fichier de thème : il est à aligner sur ce format.
+`pulumi config rm pangolin` et second `pulumi up`. `rhodes.akn` suit ce format avec une exception assumée : sa clé, `isOpenbaoReady`, nomme la condition que la
+restauration attend (OpenBao démarré et déverrouillé) plutôt qu'une phase, et la variable porte le même nom, sans préfixe
+`with`. Elle vaut `true` par défaut et passe à `false` pendant une restauration (`pulumi config set isOpenbaoReady false`,
+puis `pulumi config rm isOpenbaoReady` une fois OpenBao déverrouillé). Sa condition reste dans `stack/system/vault.ts`
+plutôt que dans `index.ts`, parce que ce fichier ne contient que des ressources côté OpenBao.
 
 ## Sorties d'une stack
 
