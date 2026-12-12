@@ -38,6 +38,7 @@
 # Env:
 #   TALOS_MCP_AUTH_TOKEN  bearer token the Talos server expects (default: dev-local). MCP clients
 #                         must send it as `Authorization: Bearer <token>`.
+# shellcheck disable=SC2310  # Functions in `if` conditions are intentional: they only report a state (running).
 set -euo pipefail
 umask 077
 
@@ -84,9 +85,11 @@ pid_of() { cat "${DIR}/$1.pid" 2>/dev/null || true; }
 # A bare `kill -0` is not enough: after a reboot or a crash the recorded pid may belong to an
 # unrelated process, so the command line (`ps -o args`) must also contain the binary name.
 running() { # <name> <bin>
-  local pid
+  local pid args
   pid="$(pid_of "$1")"
-  [[ -n ${pid} && "$(ps -p "${pid}" -o args= 2>/dev/null)" == *"$2"* ]]
+  [[ -n ${pid} ]] || return 1
+  args="$(ps -p "${pid}" -o args= 2>/dev/null || true)"
+  [[ ${args} == *"$2"* ]]
 }
 
 # --- Lifecycle ---------------------------------------------------------------------------------
@@ -114,12 +117,13 @@ stop() {
 # Prints one line per server: pid, mode and endpoint if running, "stopped" otherwise.
 # The mode comes from the `mode` file (last requested mode), "?" if it is missing.
 status() {
-  local entry name bin port mode
+  local entry name bin port mode pid
   mode="$(cat "${DIR}/mode" 2>/dev/null || echo "?")"
   for entry in "${SERVICES[@]}"; do
     IFS=: read -r name bin port <<<"${entry}"
     if running "${name}" "${bin}"; then
-      printf '%-11s running  pid %-6s mode %-3s http://%s:%s/mcp\n' "${name}" "$(pid_of "${name}")" "${mode}" "${HOST}" "${port}"
+      pid="$(pid_of "${name}")"
+      printf '%-11s running  pid %-6s mode %-3s http://%s:%s/mcp\n' "${name}" "${pid}" "${mode}" "${HOST}" "${port}"
     else
       printf '%-11s stopped\n' "${name}"
     fi
@@ -205,9 +209,11 @@ TOML
 
 # --- Entry point -------------------------------------------------------------------------------
 
-# mise validates the action through `choices` in the #USAGE header, so no default branch is needed.
+# mise already validates the action through `choices` in the #USAGE header; the default branch only
+# matters when the script is run directly, outside mise.
 case "${ACTION}" in
   ro | rw) start "${ACTION}" ;;
   stop) stop ;;
   status) status ;;
+  *) die "unknown action '${ACTION}' (expected ro, rw, stop or status)" ;;
 esac
