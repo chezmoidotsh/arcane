@@ -73,7 +73,7 @@ flowchart TD
 | `pve-01`                      | Réseau (VLAN 5) ; puis, pour sa configuration, la stack Pulumi `pve-01-core`, donc Garage                                                                               | [`PROXMOX-VE.md`](../../../fleet/hosts/core.pve-01/PROXMOX-VE.md), [`core.pve-01/README.md`](../../../fleet/hosts/core.pve-01/README.md)                                                |
 | PBS                           | `pve-01` ; clé d'application B2 et datastore créés par Pulumi ; clé de chiffrement côté client conservée dans OpenBao                                                   | [`PROXMOX_BACKUP_SERVER.md`](../../../fleet/hosts/core.pbs/PROXMOX_BACKUP_SERVER.md), [`core.pbs/README.md`](../../../fleet/hosts/core.pbs/README.md)                                   |
 | NAS (TrueNAS)                 | `pve-01` (VM, disques en passthrough) ; PBS pour restaurer la VM ; Pulumi pour datasets, partages, utilisateurs et apps                                                 | [`TRUENAS.md`](../../../fleet/hosts/core.nas/TRUENAS.md)                                                                                                                                |
-| Garage                        | Le dataset `zp1hs01/applications/truenas/fr.deuxfleurs.garage` ; secrets `garage_*` de la config Pulumi                                                                 | [`core.nas/pulumi/stack/apps.ts`](../../../fleet/hosts/core.nas/pulumi/stack/apps.ts)                                                                                                   |
+| Garage                        | Le dataset `zp1hs01/applications/truenas/fr.deuxfleurs.garage` ; secrets `garage_*` de la config Pulumi                                                                 | [`core.nas/pulumi/stack/apps/garage.ts`](../../../fleet/hosts/core.nas/pulumi/stack/apps/garage.ts)                                                                                                   |
 | Stack `base`                  | Garage (backend `s3://pulumi-states`) ; passphrase partagée (Bitwarden, via fnox) ; mot de passe `root@pam` ; OpenBao, Pocket-Id et clusters joignables (voir plus bas) | [`Pulumi.yaml`](../../../fleet/base/pulumi/Pulumi.yaml), [Procédure INF-20260705-00](../../procedures/infrastructure/INF-20260705-00-Gerer-l-Etat-Pulumi-et-Importer-des-Ressources.md) |
 | LXC de plateforme             | `pve-01` ; secrets chiffrés avec SOPS dans Git (jetons Cloudflare et Tailscale copiés depuis les sorties Pulumi)                                                        | [`.mise.toml` de `akn.ptilopsis`](../../../fleet/hosts/akn.ptilopsis/.mise.toml)                                                                                                        |
 | Omni                          | LXC `omni` et son volume `/persistent` (clé GPG `omni.asc`, CA Talos, `omni.db`)                                                                                        | [`core.omni/README.md`](../../../fleet/hosts/core.omni/README.md)                                                                                                                       |
@@ -108,10 +108,10 @@ dépendances d'exécution (le service tourne, mais une fonction manque).
 
 | Projet                              | Exige des autres projets                                                                                                                                                                                | Source                                                                                                                                                                                                                                                            |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `base`                              | Garage pour son état ; et, depuis que la stack écrit dans OpenBao, dans Pocket-Id et dans les clusters : `rhodes.akn` (OpenBao, Pocket-Id) et les contextes Kubernetes de `rhodes.akn` et `lungmen.akn` | [`core.nas/pulumi/stack/access/users/`](../../../fleet/hosts/core.nas/pulumi/stack/access/users/README.md), [`stack/identity/pocket-id.ts`](../../../fleet/base/pulumi/stack/identity/pocket-id.ts), `fleet/hosts/core.pve-01/pulumi/stack/access/*-bootstrap.ts` |
+| `base`                              | Garage pour son état ; et, depuis que la stack écrit dans OpenBao, dans Pocket-Id et dans les clusters : `rhodes.akn` (OpenBao, Pocket-Id) et les contextes Kubernetes de `rhodes.akn` et `lungmen.akn` | [`core.nas/pulumi/stack/access/users/`](../../../fleet/hosts/core.nas/pulumi/stack/access/users/README.md), [`stack/access/groups.ts`](../../../fleet/base/pulumi/stack/access/groups.ts), `fleet/hosts/core.pve-01/pulumi/stack/access/*-bootstrap.ts` |
 | `rhodes.akn`                        | `chezmoi.sh` (Secret `kube-system/rhodes-akn-bootstrap-pve`, groupes Pocket-Id) ; Garage ; Omni ; Zot                                                                                                   | [Restaurer Rhodes](Restaurer-Rhodes.md), étape 3                                                                                                                                                                                                                  |
 | `lungmen.akn`                       | `rhodes.akn` : OpenBao (ESO), Pocket-Id (OIDC), ArgoCD hub ; `chezmoi.sh` (Secret Proxmox, groupes Pocket-Id, mots de passe SMB dans OpenBao) ; Garage                                                  | [Initialiser Lungmen](../../guides/Initialiser-Lungmen.md), [`stack/velero.ts`](../../../fleet/clusters/akn.lungmen/pulumi/stack/system/velero.ts)                                                                                                                |
-| `horn.akn` (ancien `kazimierz.akn`) | Pocket-Id (fournisseur d'identité de Pangolin) ; groupes de `base` ; Tailscale. Aucune dépendance à OpenBao dans le code                                                                                | [Initialiser Horn](../../guides/Initialiser-Horn.md), [`stack/access/`](../../../fleet/hosts/akn.horn/pulumi/stack/access/pocket-id.ts)                                                                                                                           |
+| `horn.akn` (ancien `kazimierz.akn`) | Pocket-Id (fournisseur d'identité de Pangolin) ; groupes de `base` ; Tailscale. Aucune dépendance à OpenBao dans le code                                                                                | [Initialiser Horn](../../guides/Initialiser-Horn.md), [`stack/access/`](../../../fleet/hosts/akn.horn/pulumi/stack/access/oidc.ts)                                                                                                                           |
 | `exusiai.akn`                       | Stack `base` (compartiment parent et groupes), Pocket-Id, Tailscale, B2. OpenBao seulement comme copie conseillée du mot de passe restic                                                                | [Initialiser Exusiai](../../guides/Initialiser-Exusiai.md), [Procédure BKP-20261005-00](../../procedures/backups/BKP-20261005-00-Restaurer-Minecraft-depuis-Restic.md)                                                                                            |
 
 Le projet `hass` lit lui aussi les groupes Pocket-Id de `chezmoi.sh` ; ce plan ne le couvre pas.
@@ -170,7 +170,7 @@ secrets des étapes suivantes.
 - **Exige** : une VM PBS installée depuis l'ISO ; un disque de cache monté sur `/mnt/datastore/cache` ; le datastore
   `Backblaze-B2` et son point d'accès S3, donc une clé d'application B2 sur le bucket `pbs-vm-backup-<suffixe>` ; la clé
   de chiffrement côté client.
-- **D'où cela vient** : la clé B2 et le datastore sont créés par `core.pbs/pulumi/stack/datastore/datastore.ts` ; la clé
+- **D'où cela vient** : la clé B2 et le datastore sont créés par `core.pbs/pulumi/stack/storage/datastore.ts` ; la clé
   B2 n'existe que dans l'état Pulumi (elle n'est pas exportée en sortie de stack) et dans la configuration de la VM PBS
   perdue ; l'état est sur Garage, que l'étape 4 restaure depuis PBS. C'est une boucle, voir
   [Circularité 1](#1-létat-pulumi-vit-sur-ce-que-pulumi-provisionne).
@@ -204,7 +204,7 @@ secrets des étapes suivantes.
   ; l'application avec `root@pam` est dans « Deploy a change » de
   [`PROXMOX-VE.md`](../../../fleet/hosts/core.pve-01/PROXMOX-VE.md) ; le SDN dans la
   [Procédure INF-20260627-00](../../procedures/infrastructure/INF-20260627-00-Provisionner-le-SDN-Proxmox.md). Relancer
-  l'application Garage sans état Pulumi est non documenté (les valeurs sont dans `core.nas/pulumi/stack/apps.ts`).
+  l'application Garage sans état Pulumi est non documenté (les valeurs sont dans `core.nas/pulumi/stack/apps/garage.ts`).
 - Ce premier `pulumi up` intervient avant OpenBao, Pocket-Id et les clusters. Les ressources qui en dépendent
   (`vault.kv.SecretV2` de `core.nas/pulumi/stack/access/users/`, groupes de `stack/pocket-id.ts`, Secrets Kubernetes de
   `fleet/hosts/core.pve-01/pulumi/stack/access/*-bootstrap.ts`) ne peuvent pas s'appliquer à ce moment. Le comportement
@@ -295,7 +295,7 @@ L'issue #1109 en liste cinq. Chacune a été revérifiée contre le dépôt le 2
   ne cite plus de projet disparu (historique du 2026-10-11) et documente la création d'une clé Garage (étape 1). L'issue
   #1285 sur cette clé est fermée.
 - **État** : ouverte. La seule copie de l'état hors du NAS est la synchronisation quotidienne de
-  `/mnt/zp1hs01/applications/truenas` vers B2 (`core.nas/pulumi/stack/backup/cloudsync.ts`), qui exige elle-même une clé
+  `/mnt/zp1hs01/applications/truenas` vers B2 (`core.nas/pulumi/stack/storage/backup-b2.ts`), qui exige elle-même une clé
   B2 (circularité 2). Le cas PBS aggrave la boucle : restaurer la VM du NAS depuis PBS après la perte de l'hôte exige la
   clé B2 du datastore PBS, qui n'existe que dans cet état.
 - **Mitigation documentée** : l'ordre « restaurer le NAS avant tout `pulumi up` » de `PROXMOX-VE.md` et de la procédure
@@ -305,10 +305,10 @@ L'issue #1109 en liste cinq. Chacune a été revérifiée contre le dépôt le 2
 
 ### 2. Les identifiants B2 n'existent que dans Pulumi
 
-- **Constat** : `core.nas/pulumi/stack/backup/cloudsync.ts` crée la clé `truenas-replication` et
-  `core.pbs/pulumi/stack/datastore/datastore.ts` la clé `pbs-vm-backup`.
+- **Constat** : `core.nas/pulumi/stack/storage/backup-b2.ts` crée la clé `truenas-replication` et
+  `core.pbs/pulumi/stack/storage/datastore.ts` la clé `pbs-vm-backup`.
 - **Ce qui a changé** : l'issue dit que la clé `truenas-replication` est exportée en sortie de stack. Ce n'est plus le
-  cas : `cloudsync.ts` l'exporte au niveau du module, mais `index.ts` ne la réexporte pas (« Only what is read from
+  cas : `backup-b2.ts` l'exporte au niveau du module, mais `index.ts` ne la réexporte pas (« Only what is read from
   outside is exported »). Les deux clés B2 ne vivent donc que dans l'état Pulumi et dans la configuration du NAS ou de
   PBS. À l'inverse, les jetons Cloudflare et Tailscale des LXC (`fleet/hosts/core.omni/pulumi/`,
   `stack/observability.ts`, `fleet/hosts/core.oci-registry/pulumi/`) ont une copie chiffrée avec SOPS dans
@@ -327,7 +327,7 @@ L'issue #1109 en liste cinq. Chacune a été revérifiée contre le dépôt le 2
 - **Constat** : la synchronisation B2 couvre le dataset de Garage, donc les données et l'état Pulumi. Elle ne fournit ni
   l'application Garage, ni sa configuration (`rpc_secret`, `admin_token`), ni l'accès à B2.
 - **Ce qui a changé** : rien. Un élément aide : toutes les valeurs de l'application sont dans
-  `core.nas/pulumi/stack/apps.ts`, et ses secrets dans `Pulumi.nas_core.live.yaml`, chiffrés par la passphrase de la
+  `core.nas/pulumi/stack/apps/garage.ts`, et ses secrets dans `Pulumi.nas_core.live.yaml`, chiffrés par la passphrase de la
   stack, elle-même chiffrée avec SOPS. Lire ces secrets sans accès au backend n'est pas vérifié.
 - **État** : ouverte. Le dépôt ne décrit pas d'installation manuelle de Garage, ni la cohérence d'une copie à chaud de
   ses métadonnées ; le volume `metadata_snapshots` est un `ix_volume` sous `/mnt/.ix-apps/`, hors du chemin synchronisé.
