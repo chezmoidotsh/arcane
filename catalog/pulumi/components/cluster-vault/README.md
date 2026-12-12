@@ -154,18 +154,15 @@ new ClusterVaultComponent("kazimierz.akn", {
 
 ## Installation
 
-This is a **self-contained, `private: true` package** — it is **not published to any registry** and is **not added as an
-npm `workspace:*` dependency**. Consuming stacks depend on it through the **`file:` protocol**, the only protocol that
-resolves identically whether npm runs from the workspace root or in complete isolation inside a single stack directory
-(which is how Pulumi's runtime installs dependencies). The full rationale lives in
-[`catalog/pulumi/README.md`](../../README.md).
+This is a **`private: true` package** — it is **not published to any registry**. Consuming stacks depend on it through
+the **`workspace:*` protocol** (see [`catalog/pulumi/README.md`](../../README.md)).
 
 Add it to the consuming stack's `package.json`:
 
 ```json
 {
   "dependencies": {
-    "@chezmoi.sh/pulumi-cluster-vault": "file:../../../../../catalog/pulumi/cluster-vault"
+    "@chezmoi.sh/pulumi-cluster-vault": "workspace:*"
   }
 }
 ```
@@ -310,7 +307,7 @@ pnpm test      # inside the pnpm workspace
 
 - [ADR-003 — OpenBao Path Naming Conventions](../../../../docs/decisions/ADR-003-Conventions-de-Nommage-des-Chemins-OpenBao.md)
 - [ADR-004 — OpenBao Policy Naming and Scope Conventions](../../../../docs/decisions/ADR-004-Conventions-de-Nommage-des-Politiques-OpenBao.md)
-- [`catalog/pulumi/README.md`](../../README.md) — workspace / `file:` protocol rationale
+- [`catalog/pulumi/README.md`](../../README.md) — pnpm workspace
 - Live consumers: [`rhodes.akn` (Local)](../../../../fleet/clusters/akn.rhodes/pulumi/stack/system/vault.ts),
   [`lungmen.akn` (Remote)](../../../../fleet/clusters/akn.lungmen/pulumi/stack/system/vault.ts)
 

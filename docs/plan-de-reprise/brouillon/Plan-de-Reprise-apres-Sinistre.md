@@ -129,7 +129,7 @@ partie de la reprise est impossible.
 | Root token et parts Shamir d'OpenBao                                        | Gestionnaire de secrets personnel de l'opérateur                                                                      | Reprise de l'accès administrateur à OpenBao                                       |
 | Clé de chiffrement PBS et sa paperkey                                       | OpenBao ; une copie hors ligne de la paperkey est demandée, sans emplacement                                          | Toute restauration depuis PBS                                                     |
 | Clé GPG d'Omni (`/persistent/omni/omni.asc`)                                | Volume `mp0` du LXC ; une copie « dans un endroit sûr séparé » est demandée                                           | Relire l'état d'Omni                                                              |
-| Identifiants des fournisseurs B2, Cloudflare, Tailscale, TrueNAS, Pocket-Id | Non documenté                                                                                                         | `pulumi up` de `chezmoi-sh-infra`                                                 |
+| Identifiants des fournisseurs B2, Cloudflare, Tailscale, TrueNAS, Pocket-Id | Non documenté                                                                                                         | `pulumi up` de `fleet/base`                                                       |
 
 ## Ordre de reconstruction
 
