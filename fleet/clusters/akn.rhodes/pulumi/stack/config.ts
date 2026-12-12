@@ -5,9 +5,11 @@ const config = new pulumi.Config();
 
 export const kubernetesContext = new pulumi.Config("kubernetes").require("context");
 
-// Recovery mode: Vault/OpenBao runs on this cluster, so nothing Vault-side is reachable until the
-// cluster is far enough into bring-up (or recovery) to serve it (see system/vault.ts).
-export const recovery = config.getBoolean("recovery");
+// The Vault resources (system/vault.ts) talk to the OpenBao that runs on this very cluster: on a first install or a
+// recovery there is nothing to talk to yet. Run `pulumi config set isOpenbaoReady false` until OpenBao is up and unsealed, then
+// `pulumi config rm isOpenbaoReady` and apply again. On by default, because turning it off on a stack that already holds these
+// resources DELETES them from Vault.
+export const isOpenbaoReady = config.getBoolean("isOpenbaoReady") ?? true;
 
 export const cloudflare = {
 	accountId: config.requireSecret("cloudflare_account_id"),

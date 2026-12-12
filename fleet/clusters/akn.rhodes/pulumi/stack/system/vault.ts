@@ -3,7 +3,7 @@ import * as pulumi from "@pulumi/pulumi";
 import * as vault from "@pulumi/vault";
 
 import { vaultOidcClient } from "../apps/vault/oidc";
-import { recovery } from "../config";
+import { isOpenbaoReady } from "../config";
 
 // Everything that configures Vault/OpenBao itself for this cluster: the cluster's own
 // auth backend + mounts, the shared/personal KV mounts, and pocket-id's SSO auth
@@ -11,11 +11,10 @@ import { recovery } from "../config";
 
 // Vault/OpenBao itself runs on this cluster, so nothing below is reachable until
 // the cluster is far enough into bring-up (or recovery) to serve Vault's own
-// ingress — hence this whole file is skipped while recovery mode is on (the
-// `recovery` stack config). Unlike the Cloudflare/Tailscale token files, there is
+// ingress — hence this whole file is skipped with `pulumi config set isOpenbaoReady false`. Unlike the Cloudflare/Tailscale token files, there is
 // no "external resource" half here to create early: every resource in this file
 // is a Vault-side resource.
-if (!recovery) {
+if (isOpenbaoReady) {
 	// ---------------------------------------------------------------------------
 	// Cluster's own Vault access (KV mount + Kubernetes auth backend + ESO role)
 	// ---------------------------------------------------------------------------

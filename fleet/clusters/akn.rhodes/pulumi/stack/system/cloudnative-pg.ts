@@ -12,7 +12,7 @@ import { rhodesAknProvider } from "./kubernetes";
 // same reason vault.ts's own PG creds never come from Vault either — see
 // docs/plan-de-reprise/brouillon/Restaurer-Rhodes.md). Unlike a Vault-sourced secret, this one is
 // written straight into the cluster below via the Kubernetes provider — no SOPS,
-// no recovery-mode gating, both vault and pocket-id read the same
+// not gated by isOpenbaoReady, both vault and pocket-id read the same
 // cnpg-backup-credentials Secret from their own namespace.
 const component = new GarageCloudNativePGObjectStoreComponent("garage-cnpg-backup", {
 	projectName: "rhodes.akn",
