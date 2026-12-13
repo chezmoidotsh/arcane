@@ -243,7 +243,7 @@ ishikawa-beta
     arrive dans Alertmanager en moins d'une heure
   - **Sinon :** le prochain disque plein ou la prochaine réplique bloquée restent invisibles
 
-- [ ] [due:: 2026-12-12] [priority:: medium] [size:: S] [owner:: Alexandre] Revoir la rétention n8n
+- [x] [due:: 2026-12-12] [priority:: medium] [size:: S] [owner:: Alexandre] Revoir la rétention n8n
       (`EXECUTIONS_DATA_MAX_AGE`, `saveOnSuccess=none` pour les workflows bruyants comme Oripathy, ou données binaires
       déportées)
   - **Vérification :** le volume vivant de `execution_data` baisse sous 14 Mo par jour

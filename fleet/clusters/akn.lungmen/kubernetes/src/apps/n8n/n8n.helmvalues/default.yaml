@@ -90,6 +90,12 @@ config:
     - name: N8N_PROXY_HOPS
       value: "1"
 
+    # Prune executions after 72 h instead of the 336 h default: execution_data bloated the DB
+    # (incident 2026-11-14). Binary data is already in S3. "Save successful executions = do not
+    # save" is a per-workflow n8n UI setting (needed for Oripathy), it cannot live in Git.
+    - name: EXECUTIONS_DATA_MAX_AGE
+      value: "72"
+
     # Keep calls to n8n's servers (api.n8n.io, telemetry) to the strict minimum: only the
     # templates and MCP servers catalogs are wanted (see security/).
     - name: N8N_DIAGNOSTICS_ENABLED

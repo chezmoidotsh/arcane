@@ -193,6 +193,8 @@ spec:
           value: --max-old-space-size-percentage=75
         - name: N8N_PROXY_HOPS
           value: "1"
+        - name: EXECUTIONS_DATA_MAX_AGE
+          value: "72"
         - name: N8N_DIAGNOSTICS_ENABLED
           value: "false"
         - name: N8N_VERSION_NOTIFICATIONS_ENABLED
