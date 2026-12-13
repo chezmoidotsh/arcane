@@ -40,4 +40,4 @@ spec:
   storage:
     size: 250Mi
   walStorage:
-    size: 1Gi
+    size: 2Gi
