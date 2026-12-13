@@ -221,7 +221,7 @@ ishikawa-beta
 
 > Toutes les actions ci-dessous sont des propositions : les dates et les responsables restent à confirmer.
 
-- [ ] [due:: 2026-11-15] [priority:: high] [size:: S] [owner:: Alexandre] Patcher les PVC `apps-secured-20260530-*` à 10
+- [x] [due:: 2026-11-15] [priority:: high] [size:: S] [owner:: Alexandre] Patcher les PVC `apps-secured-20260530-*` à 10
       Gi (et `-wal` à 4 Gi), vérifier que `-2` revient `2/2`, sinon la reconstruire, puis lancer
       `VACUUM (FULL, VERBOSE, ANALYZE) execution_data;` dans la base n8n sur la primaire
   - **Vérification :** phase `Cluster in healthy state`, `-2` en réplication, `pg_total_relation_size('execution_data')`
@@ -249,14 +249,14 @@ ishikawa-beta
   - **Vérification :** le volume vivant de `execution_data` baisse sous 14 Mo par jour
   - **Sinon :** le rythme de remplissage reste de 14 à 33 Mo par jour
 
-- [ ] [due:: 2026-12-12] [priority:: medium] [size:: S] [owner:: Alexandre] Appliquer la règle de budget WAL
+- [x] [due:: 2026-12-12] [priority:: medium] [size:: S] [owner:: Alexandre] Appliquer la règle de budget WAL
       (`walStorage` ≥ `wal_keep_size` + `max_slot_wal_keep_size` + `max_wal_size` + marge) aux autres clusters CNPG, en
       commençant par `apps-20260329` (`max_slot_wal_keep_size` de 900 Mo)
   - **Vérification :** chaque cluster CNPG a un `walStorage` supérieur à son budget WAL, vérifié par relecture des
     valeurs Helm
   - **Sinon :** une réplique qui rattrape son retard peut remplir un autre PVC WAL
 
-- [ ] [due:: 2026-12-12] [priority:: medium] [size:: S] [owner:: Alexandre] Documenter dans
+- [x] [due:: 2026-12-12] [priority:: medium] [size:: S] [owner:: Alexandre] Documenter dans
       `DB-20260530-00-Retablir-un-Cluster-CNPG-au-WAL-Plein.md` le patch manuel des PVC quand CNPG est en
       `Not enough disk space`
   - **Vérification :** la prochaine reprise d'un disque plein suit la procédure sans improviser le patch des PVC
