@@ -193,7 +193,7 @@ contrôle promis a disparu sans que rien ne le signale.
     `1/1`
   - **Sinon :** Grafana reste sans base
 
-- [ ] [due:: 2026-11-13] [priority:: high] [size:: S] [owner:: Alexandre] Déclencher une sauvegarde à la demande de
+- [x] [due:: 2026-11-13] [priority:: high] [size:: S] [owner:: Alexandre] Déclencher une sauvegarde à la demande de
       `grafana-database` (skill `cnpg-backup`) et passer son `ScheduledBackup` en `immediate: true`
   - **Vérification :** une ressource `backup.postgresql.cnpg.io` en `completed` existe dans `o11y`
   - **Sinon :** la prochaine panne de la base ne peut pas être restaurée
@@ -205,13 +205,14 @@ contrôle promis a disparu sans que rien ne le signale.
     d'une heure
   - **Sinon :** le prochain échec d'archivage reste invisible jusqu'à la panne, comme le 2026-05-30 et le 2026-11-12
 
-- [ ] [due:: 2026-12-10] [priority:: medium] [size:: M] [owner:: Alexandre] Ajouter à la CI un `pulumi preview` des
+- [x] [due:: 2026-12-10] [priority:: medium] [size:: M] [owner:: Alexandre] Ajouter à la CI un `pulumi preview` des
       stacks dont la PR touche le code, signalant toute dérive restante après la fusion
+  - **Abandonné (2026-12-13) :** décision de ne pas lancer de `pulumi preview` en CI.
   - **Vérification :** la prochaine PR qui modifie une stack Pulumi sans `pulumi up` fait apparaître la dérive dans la
     CI ou dans une issue
   - **Sinon :** un autre changement Pulumi reste non appliqué en silence
 
-- [ ] [due:: 2026-12-10] [priority:: medium] [size:: S] [owner:: Alexandre] Exiger `immediate: true` sur les
+- [x] [due:: 2026-12-10] [priority:: medium] [size:: S] [owner:: Alexandre] Exiger `immediate: true` sur les
       `ScheduledBackup` CNPG par une règle OPA
   - **Vérification :** `conftest` refuse un `ScheduledBackup` sans `immediate: true` dans les `dist/`
   - **Sinon :** une base neuve reste sans sauvegarde jusqu'à une semaine
@@ -236,9 +237,9 @@ contrôle promis a disparu sans que rien ne le signale.
 
 ### En attente
 
-- [ ] Sauvegarde initiale de `grafana-database`
+- [x] Sauvegarde initiale de `grafana-database`
 - [ ] Alertes CNPG et collecte des métriques
-- [ ] `pulumi preview` en CI et règle OPA sur `immediate: true`
+- [x] Règle OPA sur `immediate: true` (REL003) ; `pulumi preview` en CI abandonné (décision du 2026-12-13)
 
 ## Calendrier de vérification
 

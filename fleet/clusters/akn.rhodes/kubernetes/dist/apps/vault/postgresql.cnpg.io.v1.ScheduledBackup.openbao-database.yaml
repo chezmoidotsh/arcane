@@ -10,6 +10,7 @@ spec:
   backupOwnerReference: cluster
   cluster:
     name: openbao-database
+  immediate: true
   method: plugin
   pluginConfiguration:
     name: barman-cloud.cloudnative-pg.io

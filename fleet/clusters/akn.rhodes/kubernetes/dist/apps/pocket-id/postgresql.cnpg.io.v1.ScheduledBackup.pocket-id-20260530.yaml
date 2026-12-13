@@ -11,6 +11,7 @@ spec:
   backupOwnerReference: cluster
   cluster:
     name: pocket-id-20260530
+  immediate: true
   method: plugin
   pluginConfiguration:
     name: barman-cloud.cloudnative-pg.io
