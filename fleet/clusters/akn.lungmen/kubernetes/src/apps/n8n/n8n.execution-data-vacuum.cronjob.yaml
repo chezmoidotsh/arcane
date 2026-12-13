@@ -1,0 +1,86 @@
+---
+# Post-mortem 2026-11-14 (#1623): n8n prunes executions by DELETE, so PostgreSQL never gives the space of
+# `execution_data` back to the filesystem (4.4 GB on disk for ~300 MB of live data). Rewrite the table weekly.
+#
+# VACUUM FULL takes an ACCESS EXCLUSIVE lock on the table (16.8 s on the incident, n8n blocks meanwhile) and writes a
+# full copy of the live data before dropping the old file. The PVC is 10 Gi, so the job refuses to run when the
+# database is already above MAX_DB_SIZE_BYTES (6 GB): a 4+ GB table plus its copy plus WAL would risk filling the
+# volume again. Such a failure is intentional and must be handled by hand.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: n8n-execution-data-vacuum
+spec:
+  schedule: "0 3 * * 0"
+  timeZone: Europe/Paris
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 900
+      template:
+        metadata:
+          labels:
+            # Matched by the existing allow-n8n-to-databases policy (name=n8n). No `instance` label on purpose, so
+            # no chart Service or Deployment selector picks this pod up.
+            app.kubernetes.io/name: n8n
+            app.kubernetes.io/component: maintenance
+          annotations:
+            o11y.chezmoi.sh/log-format: none
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            # High UID (no host conflict); psql needs no particular user. fsGroup lets it read the 0440 Secret file.
+            runAsUser: 10026
+            runAsGroup: 10026
+            fsGroup: 10026
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: vacuum
+              image: ghcr.io/cloudnative-pg/postgresql
+              command: [/bin/bash, -euo, pipefail, -c]
+              args:
+                - |
+                  # The password is a mounted file (not an env var); libpq reads it from PGPASSWORD.
+                  export PGPASSWORD=$(< /run/secrets/n8n-database/password)
+                  size() { psql -Atqc "$1"; }
+                  db=$(size "SELECT pg_database_size(current_database())")
+                  echo "database size before: $db bytes (limit: ${MAX_DB_SIZE_BYTES})"
+                  if [ "$db" -gt "${MAX_DB_SIZE_BYTES}" ]; then
+                    echo "not enough headroom for VACUUM FULL, aborting" >&2
+                    exit 1
+                  fi
+                  echo "execution_data before: $(size "SELECT pg_size_pretty(pg_total_relation_size('execution_data'))")"
+                  psql -v ON_ERROR_STOP=1 -c "VACUUM (FULL, ANALYZE) execution_data"
+                  echo "execution_data after: $(size "SELECT pg_size_pretty(pg_total_relation_size('execution_data'))")"
+              env:
+                - {name: PGHOST, value: apps-secured-20260530-rw.databases.svc.cluster.local}
+                - {name: PGPORT, value: "5432"}
+                - {name: PGDATABASE, value: n8n}
+                - {name: PGUSER, value: n8n}
+                # 6 GB, see the header.
+                - {name: MAX_DB_SIZE_BYTES, value: "6442450944"}
+                # A stuck lock fails the job after 10 s instead of blocking n8n.
+                - {name: PGOPTIONS, value: "-c lock_timeout=10s -c statement_timeout=10min"}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - {name: database-credentials, mountPath: /run/secrets/n8n-database, readOnly: true}
+              resources:
+                requests: {cpu: 50m, memory: 64Mi}
+                limits: {memory: 128Mi}
+          volumes:
+            - name: database-credentials
+              secret:
+                secretName: n8n-database-n8n
+                defaultMode: 0440
+                items:
+                  - {key: password, path: password}
