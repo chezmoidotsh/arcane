@@ -11,3 +11,5 @@ spec:
   pluginConfiguration:
     name: barman-cloud.cloudnative-pg.io
   schedule: "@weekly"
+  # Trigger a backup as soon as the ScheduledBackup is created (REL003).
+  immediate: true

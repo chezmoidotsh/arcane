@@ -8,6 +8,7 @@ spec:
   backupOwnerReference: cluster
   cluster:
     name: grafana-database
+  immediate: true
   method: plugin
   pluginConfiguration:
     name: barman-cloud.cloudnative-pg.io
