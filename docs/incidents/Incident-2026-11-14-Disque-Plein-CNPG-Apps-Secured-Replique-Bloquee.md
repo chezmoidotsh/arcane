@@ -228,7 +228,7 @@ ishikawa-beta
     proche de la taille vivante (~300 Mo)
   - **Sinon :** le cluster reste en `Not enough disk space` et sans haute disponibilité
 
-- [ ] [due:: 2026-11-28] [priority:: high] [size:: M] [owner:: Alexandre] Automatiser la réclamation d'espace de
+- [x] [due:: 2026-11-28] [priority:: high] [size:: M] [owner:: Alexandre] Automatiser la réclamation d'espace de
       `execution_data` : CronJob Kubernetes (ou `pg_cron`, ou `pg_repack` qui évite le verrou exclusif long mais doit
       être présent dans l'image) lançant `VACUUM FULL execution_data` sur la base n8n, avec une garde sur l'espace libre
   - **Vérification :** après deux exécutions planifiées, la taille de `execution_data` reste sous 500 Mo et le PVC de

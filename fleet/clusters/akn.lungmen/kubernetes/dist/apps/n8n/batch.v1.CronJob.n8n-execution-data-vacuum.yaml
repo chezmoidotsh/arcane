@@ -1,0 +1,82 @@
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: n8n-execution-data-vacuum
+  namespace: n8n
+spec:
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 900
+      backoffLimit: 1
+      template:
+        metadata:
+          annotations:
+            o11y.chezmoi.sh/log-format: none
+          labels:
+            app.kubernetes.io/component: maintenance
+            app.kubernetes.io/name: n8n
+        spec:
+          automountServiceAccountToken: false
+          containers:
+          - args:
+            - |
+              size() { psql -Atqc "$1"; }
+              db=$(size "SELECT pg_database_size(current_database())")
+              echo "database size before: $db bytes (limit: ${MAX_DB_SIZE_BYTES})"
+              if [ "$db" -gt "${MAX_DB_SIZE_BYTES}" ]; then
+                echo "not enough headroom for VACUUM FULL, aborting" >&2
+                exit 1
+              fi
+              echo "execution_data before: $(size "SELECT pg_size_pretty(pg_total_relation_size('execution_data'))")"
+              psql -v ON_ERROR_STOP=1 -c "VACUUM (FULL, ANALYZE) execution_data"
+              echo "execution_data after: $(size "SELECT pg_size_pretty(pg_total_relation_size('execution_data'))")"
+            command:
+            - /bin/bash
+            - -euo
+            - pipefail
+            - -c
+            env:
+            - name: PGHOST
+              value: apps-secured-20260530-rw.databases.svc.cluster.local
+            - name: PGPORT
+              value: "5432"
+            - name: PGDATABASE
+              value: n8n
+            - name: PGUSER
+              value: n8n
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: password
+                  name: n8n-database-n8n
+            - name: MAX_DB_SIZE_BYTES
+              value: "6442450944"
+            - name: PGOPTIONS
+              value: -c lock_timeout=10s -c statement_timeout=10min
+            image: oci.chezmoi.sh/ghcr.io/cloudnative-pg/postgresql:17.7-202512150807-standard-trixie@sha256:30e7d6712f7c530dd6eed5d2604947472c84677754e0edda87a09dd329d5f33f
+            name: vacuum
+            resources:
+              limits:
+                memory: 128Mi
+              requests:
+                cpu: 50m
+                memory: 64Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+              readOnlyRootFilesystem: true
+          restartPolicy: Never
+          securityContext:
+            runAsGroup: 26
+            runAsNonRoot: true
+            runAsUser: 26
+            seccompProfile:
+              type: RuntimeDefault
+  schedule: 0 3 * * 0
+  successfulJobsHistoryLimit: 2
+  timeZone: Europe/Paris
