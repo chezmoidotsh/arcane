@@ -23,6 +23,7 @@ Env vars:
 
 from __future__ import annotations
 
+import itertools
 import json
 import os
 import re
@@ -154,7 +155,8 @@ def main() -> int:
             continue
         pm_slug = pm_path.stem
 
-        for line in body.splitlines():
+        lines = body.splitlines()
+        for i, line in enumerate(lines):
             m = ITEM_RE.match(line)
             if not m:
                 continue
@@ -170,13 +172,24 @@ def main() -> int:
             if due > today:
                 continue
 
-            action = m.group("action").strip()
+            # Items are hard-wrapped: the action continues on indented lines, followed by
+            # "- **Vérification :**" sub-bullets, until the next blank line.
+            block = []
+            for nxt in lines[i + 1:]:
+                if not nxt.strip():
+                    break
+                block.append(nxt)
+            wrapped = [b.strip() for b in itertools.takewhile(lambda b: not b.lstrip().startswith("- "), block)]
+            details = "\n".join(block[len(wrapped):])
+            action = " ".join([m.group("action").strip(), *wrapped])
             priority = m.group("priority") or "?"
             size = m.group("size") or "?"
             owner = (m.group("owner") or "").strip() or "(unassigned)"
             title = canonical_title(pm_slug, action)
+            # Issues opened before wrapped lines were parsed carry a title truncated at the first line.
+            legacy_title = canonical_title(pm_slug, m.group("action"))
 
-            if title in existing:
+            if title in existing or legacy_title in existing:
                 skipped += 1
                 continue
 
@@ -192,6 +205,7 @@ def main() -> int:
                 f"---\n\n"
                 f"### Action\n\n"
                 f"{action}\n\n"
+                f"{details}\n\n"
                 f"---\n\n"
                 f"_Opened automatically by `.github/workflows/schedule.postmortem-followup.yaml`\n"
                 f"because the due date passed without an existing follow-up issue.\n"
