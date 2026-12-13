@@ -53,6 +53,7 @@ jobs:
         uses: jdx/mise-action@1648a7812b9aeae629881980618f079932869151 # v4.0.1
         with:
           install: true
+          experimental: true # [deps.pnpm] in .mise.toml is still experimental
 
       # The token lifts the GitHub API rate limit mise hits when it resolves
       # the otelcol-contrib release.
