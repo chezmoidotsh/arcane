@@ -14,7 +14,7 @@
 
 Parses docs/incidents/*.md, keeps post-mortems with `status: Open`, finds
 unchecked `- [ ] [due:: YYYY-MM-DD] ...` items whose due date has passed, and
-opens a GitHub issue for each (idempotent — checks existing issues by title).
+opens a GitHub issue for each (idempotent — checks existing issues by title, regardless of label).
 
 Env vars:
   GITHUB_REPOSITORY   owner/repo (set automatically in GH Actions)
@@ -69,17 +69,25 @@ def canonical_title(pm_slug: str, action: str) -> str:
 
 
 def list_existing_titles(repo: str) -> set[str]:
-    """Existing issues (any state) with the followup label."""
+    """Existing followup issues (any state), matched by title prefix.
+
+    Not filtered on LABEL: the label can be removed by other automation (e.g. label
+    sync), which made every overdue action look new and re-opened it daily.
+    """
     result = subprocess.run(
         ["gh", "issue", "list",
          "--repo", repo,
-         "--label", LABEL,
+         "--search", "incident in:title",
          "--state", "all",
          "--limit", "1000",
          "--json", "title"],
         capture_output=True, text=True, check=True,
     )
-    return {item["title"] for item in json.loads(result.stdout or "[]")}
+    return {
+        item["title"]
+        for item in json.loads(result.stdout or "[]")
+        if item["title"].startswith("[incident:")
+    }
 
 
 def ensure_label_exists(repo: str, dry_run: bool) -> None:

@@ -96,6 +96,9 @@
 - name: deps
   description: Dependency updates (automated or manual)
   color: 2B098D
+- name: incident-followup
+  description: Auto-opened by postmortem-followup workflow
+  color: C5DEF5
 
 # ----------------------------------------------------------------------------
 # Meta / special
