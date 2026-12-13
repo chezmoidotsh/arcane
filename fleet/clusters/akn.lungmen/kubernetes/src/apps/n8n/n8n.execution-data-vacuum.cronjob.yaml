@@ -34,8 +34,10 @@ spec:
           automountServiceAccountToken: false
           securityContext:
             runAsNonRoot: true
-            runAsUser: 26
-            runAsGroup: 26
+            # High UID (no host conflict); psql needs no particular user. fsGroup lets it read the 0440 Secret file.
+            runAsUser: 10026
+            runAsGroup: 10026
+            fsGroup: 10026
             seccompProfile:
               type: RuntimeDefault
           containers:
@@ -44,6 +46,8 @@ spec:
               command: [/bin/bash, -euo, pipefail, -c]
               args:
                 - |
+                  # The password is a mounted file (not an env var); libpq reads it from PGPASSWORD.
+                  export PGPASSWORD=$(< /run/secrets/n8n-database/password)
                   size() { psql -Atqc "$1"; }
                   db=$(size "SELECT pg_database_size(current_database())")
                   echo "database size before: $db bytes (limit: ${MAX_DB_SIZE_BYTES})"
@@ -59,11 +63,6 @@ spec:
                 - {name: PGPORT, value: "5432"}
                 - {name: PGDATABASE, value: n8n}
                 - {name: PGUSER, value: n8n}
-                - name: PGPASSWORD
-                  valueFrom:
-                    secretKeyRef:
-                      name: n8n-database-n8n
-                      key: password
                 # 6 GB, see the header.
                 - {name: MAX_DB_SIZE_BYTES, value: "6442450944"}
                 # A stuck lock fails the job after 10 s instead of blocking n8n.
@@ -73,6 +72,15 @@ spec:
                 readOnlyRootFilesystem: true
                 capabilities:
                   drop: [ALL]
+              volumeMounts:
+                - {name: database-credentials, mountPath: /run/secrets/n8n-database, readOnly: true}
               resources:
                 requests: {cpu: 50m, memory: 64Mi}
                 limits: {memory: 128Mi}
+          volumes:
+            - name: database-credentials
+              secret:
+                secretName: n8n-database-n8n
+                defaultMode: 0440
+                items:
+                  - {key: password, path: password}

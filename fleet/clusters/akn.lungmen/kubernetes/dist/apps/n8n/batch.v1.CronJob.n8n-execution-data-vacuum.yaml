@@ -23,6 +23,8 @@ spec:
           containers:
           - args:
             - |
+              # The password is a mounted file (not an env var); libpq reads it from PGPASSWORD.
+              export PGPASSWORD=$(< /run/secrets/n8n-database/password)
               size() { psql -Atqc "$1"; }
               db=$(size "SELECT pg_database_size(current_database())")
               echo "database size before: $db bytes (limit: ${MAX_DB_SIZE_BYTES})"
@@ -47,11 +49,6 @@ spec:
               value: n8n
             - name: PGUSER
               value: n8n
-            - name: PGPASSWORD
-              valueFrom:
-                secretKeyRef:
-                  key: password
-                  name: n8n-database-n8n
             - name: MAX_DB_SIZE_BYTES
               value: "6442450944"
             - name: PGOPTIONS
@@ -70,13 +67,26 @@ spec:
                 drop:
                 - ALL
               readOnlyRootFilesystem: true
+            volumeMounts:
+            - mountPath: /run/secrets/n8n-database
+              name: database-credentials
+              readOnly: true
           restartPolicy: Never
           securityContext:
-            runAsGroup: 26
+            fsGroup: 10026
+            runAsGroup: 10026
             runAsNonRoot: true
-            runAsUser: 26
+            runAsUser: 10026
             seccompProfile:
               type: RuntimeDefault
+          volumes:
+          - name: database-credentials
+            secret:
+              defaultMode: 288
+              items:
+              - key: password
+                path: password
+              secretName: n8n-database-n8n
   schedule: 0 3 * * 0
   successfulJobsHistoryLimit: 2
   timeZone: Europe/Paris
