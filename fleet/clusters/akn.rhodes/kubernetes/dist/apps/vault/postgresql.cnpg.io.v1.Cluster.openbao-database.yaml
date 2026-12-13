@@ -65,4 +65,4 @@ spec:
   storage:
     size: 100Mi
   walStorage:
-    size: 1Gi
+    size: 2Gi

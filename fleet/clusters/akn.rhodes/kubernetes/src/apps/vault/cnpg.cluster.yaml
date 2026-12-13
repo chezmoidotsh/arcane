@@ -46,7 +46,7 @@ spec:
   storage:
     size: 100Mi
   walStorage:
-    size: 1Gi
+    size: 2Gi
 
   # barmanObjectName: amiya-akn below is not stale naming — it points at the real
   # amiya.akn-era backup bucket, kept as-is on purpose (see
