@@ -17,6 +17,7 @@ import "./stack/system/velero";
 
 import "./stack/apps/actual-budget/oidc";
 import "./stack/apps/forgejo/oidc";
+import "./stack/apps/holyarrs/pangolin";
 import "./stack/apps/homebox/oidc";
 import "./stack/apps/homebox/storage";
 import "./stack/apps/immich/oidc";
