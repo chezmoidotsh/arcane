@@ -7,4 +7,5 @@ resources:
   - network-policy.allow-holyarrs-from-newt.yaml
   - network-policy.allow-holyarrs-to-internet.yaml
   - network-policy.allow-holyarrs-to-jellyfin.yaml
+  - network-policy.allow-holyarrs-to-sso.yaml
   - network-policy.default-hardened.yaml

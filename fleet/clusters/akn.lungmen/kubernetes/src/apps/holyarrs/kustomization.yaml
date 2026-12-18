@@ -12,6 +12,7 @@ labels:
 
 resources:
   - holyarrs.httproute.yaml
+  - holyarrs.oidc.externalsecret.yaml
   - holyarrs.seedbox-storage.yaml
   - holyarrs.smb-storage.yaml
   - holyarrs.statefulset.yaml
