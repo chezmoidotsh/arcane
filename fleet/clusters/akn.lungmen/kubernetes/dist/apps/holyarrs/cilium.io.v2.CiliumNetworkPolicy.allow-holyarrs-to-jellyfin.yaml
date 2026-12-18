@@ -1,0 +1,25 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  annotations:
+    policy.networking.k8s.io/description: |
+      Lets HolyArrs ask Jellyfin to rescan after an import.
+  labels:
+    app.kubernetes.io/instance: holyarrs
+    app.kubernetes.io/name: holyarrs
+  name: allow-holyarrs-to-jellyfin
+  namespace: holyarrs
+spec:
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        app.kubernetes.io/name: jellyfin
+        io.kubernetes.pod.namespace: jellyfin
+    toPorts:
+    - ports:
+      - port: "8096"
+        protocol: TCP
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: holyarrs

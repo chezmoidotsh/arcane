@@ -1,0 +1,119 @@
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  labels:
+    app.kubernetes.io/instance: holyarrs
+    app.kubernetes.io/name: holyarrs
+  name: holyarrs
+  namespace: holyarrs
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: holyarrs
+      app.kubernetes.io/name: holyarrs
+  serviceName: holyarrs
+  template:
+    metadata:
+      annotations:
+        backup.velero.io/backup-volumes: persistent
+      labels:
+        app.kubernetes.io/instance: holyarrs
+        app.kubernetes.io/name: holyarrs
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - env:
+        - name: HOLYARRS_ALLOWED_HOSTS
+          value: arrs.chezmoi.sh
+        - name: HOLYARRS_TRUSTED_PROXIES
+          value: 172.30.32.0/19
+        image: oci.chezmoi.sh/docker.io/holyarrs/holyarrs:1.4.7
+        livenessProbe:
+          httpGet:
+            path: /ping
+            port: http
+        name: holyarrs
+        ports:
+        - containerPort: 6262
+          name: http
+          protocol: TCP
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsGroup: 64710
+          runAsNonRoot: true
+          runAsUser: 64710
+          seccompProfile:
+            type: RuntimeDefault
+        volumeMounts:
+        - mountPath: /config
+          name: persistent
+        - mountPath: /tmp
+          name: tmpdir
+        - mountPath: /media/seedbox
+          name: seedbox
+          readOnly: true
+        - mountPath: /media/test
+          name: test
+        - mountPath: /media/movies
+          name: movies
+        - mountPath: /media/tvshows
+          name: tvshows
+        - mountPath: /media/musics
+          name: musics
+        - mountPath: /media/animes
+          name: animes
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 64710
+        runAsGroup: 64710
+        runAsNonRoot: true
+        runAsUser: 64710
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+      - emptyDir: {}
+        name: tmpdir
+      - name: seedbox
+        persistentVolumeClaim:
+          claimName: holyarrs-seedbox-sftp
+          readOnly: true
+      - name: test
+        persistentVolumeClaim:
+          claimName: holyarrs-test
+      - name: movies
+        persistentVolumeClaim:
+          claimName: holyarrs-movies-smb-storage
+      - name: tvshows
+        persistentVolumeClaim:
+          claimName: holyarrs-tvshows-smb-storage
+      - name: musics
+        persistentVolumeClaim:
+          claimName: holyarrs-musics-smb-storage
+      - name: animes
+        persistentVolumeClaim:
+          claimName: holyarrs-animes-smb-storage
+  volumeClaimTemplates:
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      labels:
+        app.kubernetes.io/instance: holyarrs
+        app.kubernetes.io/name: holyarrs
+      name: persistent
+    spec:
+      accessModes:
+      - ReadWriteOnce
+      resources:
+        requests:
+          storage: 10Gi
+      storageClassName: proxmox-lvmthin-ext4-retain

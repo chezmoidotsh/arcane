@@ -1,0 +1,25 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  annotations:
+    policy.networking.k8s.io/description: |
+      Allows HolyArrs to call the Jellyfin API (library rescans).
+  labels:
+    app.kubernetes.io/instance: jellyfin
+    app.kubernetes.io/name: jellyfin
+  name: allow-jellyfin-from-holyarrs
+  namespace: jellyfin
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: jellyfin
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        app.kubernetes.io/name: holyarrs
+        io.kubernetes.pod.namespace: holyarrs
+    toPorts:
+    - ports:
+      - port: "8096"
+        protocol: TCP

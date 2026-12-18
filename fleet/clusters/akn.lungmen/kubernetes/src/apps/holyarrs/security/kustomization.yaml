@@ -1,0 +1,10 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - network-policy.allow-holyarrs-from-cilium-gateway.yaml
+  - network-policy.allow-holyarrs-from-newt.yaml
+  - network-policy.allow-holyarrs-to-internet.yaml
+  - network-policy.allow-holyarrs-to-jellyfin.yaml
+  - network-policy.default-hardened.yaml
