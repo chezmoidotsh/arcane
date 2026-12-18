@@ -18,6 +18,7 @@ spec:
     metadata:
       annotations:
         backup.velero.io/backup-volumes: persistent
+        o11y.chezmoi.sh/log-format: none
       labels:
         app.kubernetes.io/instance: holyarrs
         app.kubernetes.io/name: holyarrs

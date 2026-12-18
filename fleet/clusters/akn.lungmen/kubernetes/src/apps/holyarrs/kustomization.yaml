@@ -23,3 +23,9 @@ images:
     newName: oci.chezmoi.sh/docker.io/holyarrs/holyarrs
     # oripathy: type=oci upstream=github.com/HolyArrs/HolyArrs digest=false
     newTag: "1.4.7"
+
+patches:
+  # Log formats of the pods (ADR-020): plain text without levels.
+  - target: {kind: StatefulSet, name: holyarrs}
+    patch: |-
+      - {op: add, path: /spec/template/metadata/annotations/o11y.chezmoi.sh~1log-format, value: none}
