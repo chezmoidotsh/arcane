@@ -1,0 +1,32 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: holyarrs
+
+labels:
+  - pairs:
+      app.kubernetes.io/name: holyarrs
+      app.kubernetes.io/instance: holyarrs
+    includeTemplates: true
+    includeSelectors: true
+
+resources:
+  - holyarrs.httproute.yaml
+  - holyarrs.oidc.externalsecret.yaml
+  - holyarrs.seedbox-storage.yaml
+  - holyarrs.smb-storage.yaml
+  - holyarrs.statefulset.yaml
+  - holyarrs.test-storage.yaml
+  - security/
+
+images:
+  - name: docker.io/holyarrs/holyarrs
+    newName: oci.chezmoi.sh/docker.io/holyarrs/holyarrs
+    # oripathy: type=oci upstream=github.com/HolyArrs/HolyArrs digest=false
+    newTag: "1.4.7"
+
+patches:
+  # Log formats of the pods (ADR-020): plain text without levels.
+  - target: {kind: StatefulSet, name: holyarrs}
+    patch: |-
+      - {op: add, path: /spec/template/metadata/annotations/o11y.chezmoi.sh~1log-format, value: none}

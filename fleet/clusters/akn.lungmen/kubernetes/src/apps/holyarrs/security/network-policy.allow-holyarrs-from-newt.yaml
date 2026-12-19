@@ -1,0 +1,21 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  annotations:
+    policy.networking.k8s.io/description: |
+      Allows Newt (Pangolin) to reach HolyArrs.
+  name: allow-holyarrs-from-newt
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: holyarrs
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: newt-system
+            app.kubernetes.io/name: newt
+      toPorts:
+        - ports:
+            - port: "6262"
+              protocol: TCP
