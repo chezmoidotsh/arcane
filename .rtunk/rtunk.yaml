@@ -99,6 +99,9 @@ lint:
         - fleet/hosts/core.nas/TRUENAS.md
         - fleet/hosts/core.pbs/PROXMOX_BACKUP_SERVER.md
         - fleet/hosts/core.pve-01/PROXMOX-VE.md
+    - # pnpm writes its lockfile in its own style and would undo Prettier's on the next install
+      linters: [prettier]
+      paths: ["**/pnpm-lock.yaml"]
     - # Prettier should not lint/format templated YAML files
       linters: [prettier]
       paths:
