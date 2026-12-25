@@ -43,8 +43,8 @@ jobs:
       - name: 🧹 Run rtunk check
         uses: axnic/rtunk@5ea557f11440e73dc51f2c5438aa83d129996100 # v0.16.1
         with:
-          # Build rtunk from the pinned action's own checkout (v0.16.0, as in mise) instead of
-          # downloading a release: `latest` pulled v0.16.1, whose attestation fails verification,
+          # Build rtunk from the pinned action's own checkout (v0.16.1) instead of
+          # downloading a release: the v0.16.1 release attestation fails verification,
           # and the release download with the workflow token answers "release not found".
           version: source
           check-mode: changed-since-base
