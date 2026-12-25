@@ -160,6 +160,11 @@ lint:
       commands:
         - name: lint
           run: markdown-link-check --config .mlc_config.json -q "${target}"
+    # The plugin runs "shfmt -w -s", and -s makes shfmt ignore .editorconfig (tabs everywhere).
+    - name: shfmt
+      commands:
+        - name: format
+          run: shfmt -w ${target}
 
 actions:
   definitions:
