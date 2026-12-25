@@ -13,7 +13,7 @@ plugins:
       uri: https://github.com/trunk-io/plugins
     # Linters specific to this repository (wiki-lint: documentation style guide, fleet-structure: fleet layout).
     - id: arcane
-      local: local-plugin
+      local: .rtunk/local-plugin
 # Many linters and tools depend on runtimes - configure them here. (https://docs.trunk.io/runtimes)
 runtimes:
   enabled:
@@ -99,6 +99,9 @@ lint:
         - fleet/hosts/core.nas/TRUENAS.md
         - fleet/hosts/core.pbs/PROXMOX_BACKUP_SERVER.md
         - fleet/hosts/core.pve-01/PROXMOX-VE.md
+    - # pnpm writes its lockfile in its own style and would undo Prettier's on the next install
+      linters: [prettier]
+      paths: ["**/pnpm-lock.yaml"]
     - # Prettier should not lint/format templated YAML files
       linters: [prettier]
       paths:
