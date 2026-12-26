@@ -1,0 +1,19 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  annotations:
+    policy.networking.k8s.io/description: |
+      Allows HolyArrs to connect to Pocket-Id SSO for OIDC authentication.
+  name: allow-holyarrs-to-sso
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: holyarrs
+  egress:
+    - toFQDNs:
+        - matchName: auth.chezmoi.sh
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

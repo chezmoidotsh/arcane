@@ -1,0 +1,147 @@
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  labels:
+    app.kubernetes.io/instance: holyarrs
+    app.kubernetes.io/name: holyarrs
+  name: holyarrs
+  namespace: holyarrs
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: holyarrs
+      app.kubernetes.io/name: holyarrs
+  serviceName: holyarrs
+  template:
+    metadata:
+      annotations:
+        backup.velero.io/backup-volumes: persistent
+        o11y.chezmoi.sh/log-format: none
+      labels:
+        app.kubernetes.io/instance: holyarrs
+        app.kubernetes.io/name: holyarrs
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - env:
+        - name: HOLYARRS_ALLOWED_HOSTS
+          value: arrs.chezmoi.sh
+        - name: HOLYARRS_TRUSTED_PROXIES
+          value: 172.30.32.0/19
+        - name: HOLYARRS_OIDC_ENABLED
+          value: "true"
+        - name: HOLYARRS_OIDC_ISSUER
+          value: https://auth.chezmoi.sh
+        - name: HOLYARRS_OIDC_REDIRECT_URL
+          value: https://arrs.chezmoi.sh/api/v1/auth/oidc/callback
+        - name: HOLYARRS_OIDC_ALLOW_JOIN
+          value: "true"
+        - name: HOLYARRS_OIDC_ALLOW_LOCAL_NETWORK
+          value: "true"
+        - name: FILE__HOLYARRS_OIDC_CLIENT_ID
+          value: /run/secrets/oidc/client_id
+        - name: HOLYARRS_OIDC_CLIENT_SECRET_FILE
+          value: /run/secrets/oidc/client_secret
+        image: oci.chezmoi.sh/docker.io/holyarrs/holyarrs:1.4.7
+        livenessProbe:
+          httpGet:
+            path: /ping
+            port: http
+        name: holyarrs
+        ports:
+        - containerPort: 6262
+          name: http
+          protocol: TCP
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+        resources:
+          limits:
+            memory: 512Mi
+          requests:
+            cpu: 50m
+            memory: 128Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsGroup: 64710
+          runAsNonRoot: true
+          runAsUser: 64710
+          seccompProfile:
+            type: RuntimeDefault
+        volumeMounts:
+        - mountPath: /config
+          name: persistent
+        - mountPath: /run/secrets/oidc
+          name: oidc
+          readOnly: true
+        - mountPath: /tmp
+          name: tmpdir
+        - mountPath: /media/seedbox
+          name: seedbox
+          readOnly: true
+        - mountPath: /media/test
+          name: test
+        - mountPath: /media/movies
+          name: movies
+        - mountPath: /media/tvshows
+          name: tvshows
+        - mountPath: /media/musics
+          name: musics
+        - mountPath: /media/animes
+          name: animes
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 64710
+        runAsGroup: 64710
+        runAsNonRoot: true
+        runAsUser: 64710
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+      - name: oidc
+        secret:
+          defaultMode: 288
+          secretName: holyarrs-oidc-credentials
+      - emptyDir: {}
+        name: tmpdir
+      - name: seedbox
+        persistentVolumeClaim:
+          claimName: holyarrs-seedbox-sftp
+          readOnly: true
+      - name: test
+        persistentVolumeClaim:
+          claimName: holyarrs-test
+      - name: movies
+        persistentVolumeClaim:
+          claimName: holyarrs-movies-smb-storage
+      - name: tvshows
+        persistentVolumeClaim:
+          claimName: holyarrs-tvshows-smb-storage
+      - name: musics
+        persistentVolumeClaim:
+          claimName: holyarrs-musics-smb-storage
+      - name: animes
+        persistentVolumeClaim:
+          claimName: holyarrs-animes-smb-storage
+  volumeClaimTemplates:
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      labels:
+        app.kubernetes.io/instance: holyarrs
+        app.kubernetes.io/name: holyarrs
+      name: persistent
+    spec:
+      accessModes:
+      - ReadWriteOnce
+      resources:
+        requests:
+          storage: 10Gi
+      storageClassName: proxmox-lvmthin-ext4-retain

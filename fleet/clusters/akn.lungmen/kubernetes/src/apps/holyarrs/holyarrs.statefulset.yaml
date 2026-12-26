@@ -1,0 +1,151 @@
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: holyarrs
+spec:
+  serviceName: holyarrs
+  replicas: 1
+  template:
+    metadata:
+      annotations:
+        backup.velero.io/backup-volumes: persistent
+    spec:
+      automountServiceAccountToken: false
+      # Service links would inject HOLYARRS_PORT=tcp://..., which HolyArrs reads as its listen port.
+      enableServiceLinks: false
+      containers:
+        - name: holyarrs
+          image: docker.io/holyarrs/holyarrs
+          env:
+            - name: HOLYARRS_ALLOWED_HOSTS
+              value: arrs.chezmoi.sh
+            # Lungmen pod CIDR: each node has its own Cilium Gateway address, and Newt's
+            # changes too. Network policies keep other pods out.
+            - name: HOLYARRS_TRUSTED_PROXIES
+              value: 172.30.32.0/19
+            - name: HOLYARRS_OIDC_ENABLED
+              value: "true"
+            - name: HOLYARRS_OIDC_ISSUER
+              value: https://auth.chezmoi.sh
+            - name: HOLYARRS_OIDC_REDIRECT_URL
+              value: https://arrs.chezmoi.sh/api/v1/auth/oidc/callback
+            - name: HOLYARRS_OIDC_ALLOW_JOIN
+              value: "true"
+            # auth.chezmoi.sh resolves to a private address.
+            - name: HOLYARRS_OIDC_ALLOW_LOCAL_NETWORK
+              value: "true"
+            - name: FILE__HOLYARRS_OIDC_CLIENT_ID
+              value: /run/secrets/oidc/client_id
+            - name: HOLYARRS_OIDC_CLIENT_SECRET_FILE
+              value: /run/secrets/oidc/client_secret
+          ports:
+            - name: http
+              containerPort: 6262
+              protocol: TCP
+          # HolyArrs targets 384 MiB of heap and idles around 100 MiB.
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          livenessProbe:
+            httpGet:
+              path: /ping
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 64710
+            runAsNonRoot: true
+            runAsUser: 64710
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - name: persistent
+              mountPath: /config
+            - name: oidc
+              mountPath: /run/secrets/oidc
+              readOnly: true
+            - name: tmpdir
+              mountPath: /tmp
+            - name: seedbox
+              mountPath: /media/seedbox
+              readOnly: true
+            - name: test
+              mountPath: /media/test
+            - name: movies
+              mountPath: /media/movies
+            - name: tvshows
+              mountPath: /media/tvshows
+            - name: musics
+              mountPath: /media/musics
+            - name: animes
+              mountPath: /media/animes
+      securityContext:
+        runAsGroup: 64710
+        runAsNonRoot: true
+        runAsUser: 64710
+        fsGroup: 64710
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: oidc
+          secret:
+            secretName: holyarrs-oidc-credentials
+            defaultMode: 0440
+        - name: tmpdir
+          emptyDir: {}
+        - name: seedbox
+          persistentVolumeClaim:
+            claimName: holyarrs-seedbox-sftp
+            readOnly: true
+        - name: test
+          persistentVolumeClaim:
+            claimName: holyarrs-test
+        - name: movies
+          persistentVolumeClaim:
+            claimName: holyarrs-movies-smb-storage
+        - name: tvshows
+          persistentVolumeClaim:
+            claimName: holyarrs-tvshows-smb-storage
+        - name: musics
+          persistentVolumeClaim:
+            claimName: holyarrs-musics-smb-storage
+        - name: animes
+          persistentVolumeClaim:
+            claimName: holyarrs-animes-smb-storage
+  volumeClaimTemplates:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: persistent
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: proxmox-lvmthin-ext4-retain
+        resources:
+          requests:
+            storage: 10Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: holyarrs
+spec:
+  selector:
+    app.kubernetes.io/name: holyarrs
+    app.kubernetes.io/instance: holyarrs
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP

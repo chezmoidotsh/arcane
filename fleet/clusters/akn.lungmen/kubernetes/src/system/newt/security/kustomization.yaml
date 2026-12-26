@@ -6,6 +6,7 @@ namespace: newt-system
 resources:
   - network-policy.default-hardened.yaml
   - network-policy.allow-newt-to-pangolin.yaml
+  - network-policy.allow-newt-to-holyarrs.yaml
   - network-policy.allow-newt-to-immich.yaml
   - network-policy.allow-newt-to-jellyfin.yaml
   - network-policy.allow-newt-to-linkding.yaml

@@ -1,0 +1,69 @@
+---
+# The seedbox download folder over WebDAV, read-only: HolyArrs imports from it
+# and qBittorrent keeps seeding the originals. The WebDAV root is the folder
+# chosen in the seedhost panel (~/downloads). The secret holds `username` and
+# `password` (as printed by `rclone obscure`).
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: holyarrs-seedbox-sftp
+spec:
+  dataFrom:
+    - extract:
+        key: lungmen.akn/holyarrs/seedbox/webdav
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: vault.chezmoi.sh
+  target:
+    name: holyarrs-seedbox-sftp
+    template:
+      type: Opaque
+      engineVersion: v2
+      data:
+        remote: seedbox
+        remotePath: ""
+        configData: |
+          [seedbox]
+          type = webdav
+          url = https://sun.seedhost.eu/{{ .username }}/webdav
+          vendor = other
+          user = {{ .username }}
+          pass = {{ .password }}
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: holyarrs-seedbox-sftp
+spec:
+  capacity:
+    storage: 1Ti # Required by the API, not enforced by rclone.
+  accessModes:
+    - ReadOnlyMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: rclone-sftp
+  mountOptions:
+    - read_only
+    - allow_other
+    - uid=64710
+    - gid=64710
+    - dir_cache_time=30s
+  csi:
+    driver: rclone.csi.veloxpack.io
+    volumeHandle: holyarrs-seedbox-sftp
+    readOnly: true
+    nodePublishSecretRef:
+      name: holyarrs-seedbox-sftp
+      namespace: holyarrs
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: holyarrs-seedbox-sftp
+spec:
+  accessModes:
+    - ReadOnlyMany
+  storageClassName: rclone-sftp
+  volumeName: holyarrs-seedbox-sftp
+  resources:
+    requests:
+      storage: 1Ti
