@@ -1,0 +1,16 @@
+#!/bin/sh
+# Mistral Vibe pre_tool(bash) adapter: runs one guard of this folder and turns its
+# answer (Claude Code hook format) into Vibe's format. See .vibe/hooks.toml.
+# Any failure exits non-zero, which a `strict` hook turns into a denial.
+set -eu
+dir=$(cd "$(dirname "$0")" && pwd)
+input=$(cat)
+args=$(printf '%s' "${input}" | jq -c '.tool_input')
+cmd=$(printf '%s' "${args}" | jq -r '.command // .text // empty')
+out=$(printf '%s' "${cmd}" | sh "${dir}/$1")
+[ -n "${out}" ] || exit 0
+printf '%s' "${out}" | jq -c --argjson args "${args}" '
+  .hookSpecificOutput as $h
+  | if $h.permissionDecision == "deny" then {decision: "deny", reason: $h.permissionDecisionReason}
+    elif $h.updatedInput then {hook_specific_output: {tool_input: ($args + $h.updatedInput)}}
+    else {} end'

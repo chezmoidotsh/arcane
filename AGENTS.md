@@ -330,12 +330,15 @@ permissions), SHA-pinned actions, `permissions: {}` at the top with each job dec
 
 ### Never dump the full environment
 
-A Claude Code hook (`.claude/settings.json` + `.claude/hooks/redact-secrets`) denies any Bash command that dumps the
+A pre-tool hook (`.agents/hooks/`) denies any Bash command that dumps the
 whole environment — `env`, `mise env`, `printenv`, `set`, `export`, `declare -x` — even mid-chain (`build && env`). All
 other Bash output is piped through a gitleaks-based filter that replaces detected secrets with `[REDACTED:<rule>]`
 before it reaches the model. Don't try to work around either mechanism (e.g. by reading `/proc/self/environ`); read a
-single named variable instead, or use `mise exec -- <cmd>` / `mise run <task>`. This applies to Claude Code specifically
-— check for equivalent guardrails if you're a different agent.
+single named variable instead, or use `mise exec -- <cmd>` / `mise run <task>`. Claude Code and Mistral Vibe run these
+hooks — check for equivalent guardrails if you're a different agent.
+
+The guardrails have one source, `.agents/hooks/`. `.claude/settings.json` and `.vibe/hooks.toml` only wire it: add a
+guard to both, then run `sh .agents/hooks/test.sh`. Mistral Vibe runs project hooks only in a trusted folder.
 
 ### Asking questions — always use the interactive tool
 
@@ -373,8 +376,8 @@ write to the object — server-side apply included — is rejected until the ann
 
 - Never force-push, `git reset --hard`, drop branches, or rewrite published history without explicit user confirmation
   in this turn.
-- Never push to `main`: changes reach it through a pull request only. A Claude Code hook
-  (`.claude/hooks/deny-main-push`) denies any `git push` that targets main/master or lacks an explicit remote and
+- Never push to `main`: changes reach it through a pull request only. A pre-tool hook
+  (`.agents/hooks/deny-main-push`) denies any `git push` that targets main/master or lacks an explicit remote and
   target; push with `git push origin HEAD:refs/heads/<branch>` (this repo has `push.default=upstream`, so an implicit
   target can resolve to `main` for a branch created from `origin/main`).
 - Never auto-update or close GitHub issues; propose the action and wait.
