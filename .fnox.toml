@@ -26,6 +26,17 @@ BWS_PROJECT_ID = { provider = "kc", value = "bws-project-id" }
 # age private key (sops), stored in BWS under the name of its public key.
 SOPS_AGE_KEY = { provider = "bws", value = "arcane-age1fj0yj3na3n5udfjmnxfwrlkp80tvj49w80wh699x33dh48clnvnshtjxe9" }
 
+# Token of the sandbox machine account, read on the Host by the Boistefile. `env = false`: `fnox exec`
+# never exports it. `fnox get` needs BWS_SERVER_URL in its environment (EU region).
+SBX_BWS_ACCESS_TOKEN = { provider = "bws", value = "[sbx] Bitwarden token", env = false }
+
 # Bitwarden EU region: bws targets the US server by default (invalid_client otherwise).
 # Not a secret, only injected into the `fnox exec` child environment.
 BWS_SERVER_URL = { default = "https://vault.bitwarden.eu" }
+
+# Linux (e.g. the Boiste sandbox): no OS keyring, so the two Keychain entries above cannot resolve. With
+# `FNOX_PROFILE=sandbox`, they stay in the environment (BWS_ACCESS_TOKEN, BWS_PROJECT_ID) and the `bws`
+# provider reads them from there. macOS keeps the default profile and the Keychain.
+[profiles.sandbox.secrets]
+BWS_ACCESS_TOKEN = { if_missing = "ignore" }
+BWS_PROJECT_ID = { if_missing = "ignore" }
