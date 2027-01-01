@@ -37,7 +37,7 @@ spec:
           value: immich-redis
         - name: REDIS_PORT
           value: "6379"
-        image: oci.chezmoi.sh/ghcr.io/xunleii/immich-server:v4.0.1-fork
+        image: oci.chezmoi.sh/ghcr.io/xunleii/immich-server:v4.0.1-fork-202701011853
         imagePullPolicy: Always
         livenessProbe:
           failureThreshold: 3
