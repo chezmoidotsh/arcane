@@ -94,7 +94,8 @@ spec:
     - ReadWriteOnce
   resources:
     requests:
-      storage: 2Gi
+      # v4 downloads a second revision (v2) of every model next to the old ones
+      storage: 4Gi
 ---
 apiVersion: v1
 kind: Service
