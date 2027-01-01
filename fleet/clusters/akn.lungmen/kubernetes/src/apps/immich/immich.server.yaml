@@ -9,7 +9,8 @@ spec:
   revisionHistoryLimit: 3
   replicas: 1
   strategy:
-    type: RollingUpdate
+    # Database migrations run at boot: the previous version must be stopped first.
+    type: Recreate
   selector:
     matchLabels:
       app.kubernetes.io/instance: immich-server
@@ -68,6 +69,8 @@ spec:
             runAsNonRoot: true
             runAsUser: 31847
           volumeMounts:
+            - name: cache
+              mountPath: /cache
             - name: config
               mountPath: /config
             - name: library
@@ -75,6 +78,9 @@ spec:
             - name: secrets
               mountPath: /run/secrets/immich.app
       volumes:
+        # Re-downloadable data only (expected by Immich since v4)
+        - name: cache
+          emptyDir: {}
         - name: config
           secret:
             secretName: immich-configuration

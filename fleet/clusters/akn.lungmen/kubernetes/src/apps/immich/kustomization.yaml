@@ -26,11 +26,11 @@ images:
   - name: ghcr.io/immich-app/immich-server
     newName: oci.chezmoi.sh/ghcr.io/xunleii/immich-server
     # oripathy: type=oci upstream=github.com/immich-app/immich tagPrefix=v name=immich digest=false
-    newTag: v3.2.0-rc.1-fork-202608291401
+    newTag: v4.0.1-fork
   - name: ghcr.io/immich-app/immich-machine-learning
     newName: oci.chezmoi.sh/ghcr.io/immich-app/immich-machine-learning
     # oripathy: type=oci upstream=github.com/immich-app/immich tagPrefix=v digest=false
-    newTag: v3.1.0
+    newTag: v4.0.1
   - name: docker.io/library/redis
     newName: oci.chezmoi.sh/docker.io/library/redis
     # oripathy: type=oci upstream=github.com/redis/redis digest=true

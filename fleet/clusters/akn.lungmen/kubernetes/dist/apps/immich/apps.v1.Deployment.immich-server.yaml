@@ -16,7 +16,7 @@ spec:
       app.kubernetes.io/instance: immich
       app.kubernetes.io/name: immich
   strategy:
-    type: RollingUpdate
+    type: Recreate
   template:
     metadata:
       annotations:
@@ -37,7 +37,7 @@ spec:
           value: immich-redis
         - name: REDIS_PORT
           value: "6379"
-        image: oci.chezmoi.sh/ghcr.io/xunleii/immich-server:v3.2.0-rc.1-fork-202608291401
+        image: oci.chezmoi.sh/ghcr.io/xunleii/immich-server:v4.0.1-fork
         imagePullPolicy: Always
         livenessProbe:
           failureThreshold: 3
@@ -78,6 +78,8 @@ spec:
           periodSeconds: 10
           timeoutSeconds: 1
         volumeMounts:
+        - mountPath: /cache
+          name: cache
         - mountPath: /config
           name: config
         - mountPath: /usr/src/app/upload
@@ -91,6 +93,8 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       volumes:
+      - emptyDir: {}
+        name: cache
       - name: config
         secret:
           secretName: immich-configuration
