@@ -4,7 +4,7 @@
 # Pushes must name the remote AND the target explicitly (`git push origin HEAD:refs/heads/<branch>`),
 # because an implicit target follows push.default/upstream, which silently resolves to main
 # for a branch created from origin/main.
-# Reads the raw Bash command on stdin (see .claude/settings.json).
+# Reads the raw Bash command on stdin (see .claude/settings.json and .vibe/hooks.toml).
 cmd=$(cat)
 reason=$(printf '%s\n' "${cmd}" | sed 's/&&/\n/g; s/||/\n/g; s/;/\n/g; s/|/\n/g' | awk '
   !/^[[:space:]]*git([[:space:]]+-[^[:space:]]+([[:space:]]+[^-[:space:]][^[:space:]]*)?)*[[:space:]]+push([[:space:]]|$)/ { next }

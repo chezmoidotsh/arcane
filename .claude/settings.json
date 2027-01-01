@@ -18,15 +18,15 @@
 				"hooks": [
 					{
 						"type": "command",
-						"command": "jq -r '.tool_input.command // empty' | sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/deny-env-dump\""
+						"command": "jq -r '.tool_input.command // empty' | sh \"$CLAUDE_PROJECT_DIR/.agents/hooks/deny-env-dump\""
 					},
 					{
 						"type": "command",
-						"command": "jq -r '.tool_input.command // empty' | sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/deny-main-push\""
+						"command": "jq -r '.tool_input.command // empty' | sh \"$CLAUDE_PROJECT_DIR/.agents/hooks/deny-main-push\""
 					},
 					{
 						"type": "command",
-						"command": "jq -r '.tool_input.command // empty' | sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/pipe-redact\""
+						"command": "jq -r '.tool_input.command // empty' | sh \"$CLAUDE_PROJECT_DIR/.agents/hooks/pipe-redact\""
 					}
 				]
 			}

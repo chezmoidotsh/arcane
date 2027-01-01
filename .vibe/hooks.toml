@@ -1,0 +1,26 @@
+# Wiring only: the guards live in .agents/hooks/ (shared with .claude/settings.json).
+# process_start runs a command and process_write types into a running one: both are guarded.
+
+[[hooks]]
+name = "deny-env-dump"
+type = "pre_tool"
+match = "re:bash|process_start|process_write"
+command = "sh \"$(git rev-parse --show-toplevel)/.agents/hooks/vibe-adapter\" deny-env-dump"
+timeout = 30.0
+strict = true
+
+[[hooks]]
+name = "deny-main-push"
+type = "pre_tool"
+match = "re:bash|process_start|process_write"
+command = "sh \"$(git rev-parse --show-toplevel)/.agents/hooks/vibe-adapter\" deny-main-push"
+timeout = 30.0
+strict = true
+
+[[hooks]]
+name = "pipe-redact"
+type = "pre_tool"
+match = "re:bash|process_start"
+command = "sh \"$(git rev-parse --show-toplevel)/.agents/hooks/vibe-adapter\" pipe-redact"
+timeout = 30.0
+strict = true

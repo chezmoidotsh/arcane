@@ -2,7 +2,7 @@
 # PreToolUse(Bash) hook: deny any command that dumps the whole environment
 # (env, mise env, printenv, set, export, declare -x) anywhere in the chain --
 # these print every secret in plaintext regardless of position in the command.
-# Reads the raw Bash command on stdin (see .claude/settings.json).
+# Reads the raw Bash command on stdin (see .claude/settings.json and .vibe/hooks.toml).
 cmd=$(cat)
 r1='(^|&&|\|\||;|\|)[[:space:]]*(mise[[:space:]]+env|env)([[:space:]]|$)'
 r2='(^|&&|\|\||;|\|)[[:space:]]*(printenv|set|export)[[:space:]]*(&&|\|\||;|\||$)'
