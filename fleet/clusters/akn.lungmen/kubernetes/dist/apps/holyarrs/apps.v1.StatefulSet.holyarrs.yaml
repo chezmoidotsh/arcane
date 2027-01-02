@@ -44,7 +44,7 @@ spec:
           value: /run/secrets/oidc/client_id
         - name: HOLYARRS_OIDC_CLIENT_SECRET_FILE
           value: /run/secrets/oidc/client_secret
-        image: oci.chezmoi.sh/docker.io/holyarrs/holyarrs:1.4.7
+        image: oci.chezmoi.sh/docker.io/holyarrs/holyarrs:1.4.20
         livenessProbe:
           httpGet:
             path: /ping
