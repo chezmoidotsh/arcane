@@ -53,7 +53,7 @@ spec:
               value: "6442450944"
             - name: PGOPTIONS
               value: -c lock_timeout=10s -c statement_timeout=10min
-            image: oci.chezmoi.sh/ghcr.io/cloudnative-pg/postgresql:17.7-202512150807-standard-trixie@sha256:30e7d6712f7c530dd6eed5d2604947472c84677754e0edda87a09dd329d5f33f
+            image: oci.chezmoi.sh/ghcr.io/cloudnative-pg/postgresql:17.12-202612280809-standard-trixie@sha256:7952707d4da68ed4ae7d2cc4e2d6f773536aac128409c09f55f4a1108b084ba1
             name: vacuum
             resources:
               limits:
