@@ -1,0 +1,10 @@
+---
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPOIDCConfig
+metadata:
+  name: mcp-home
+  namespace: mcp
+spec:
+  inline:
+    issuer: https://home.mcp.chezmoi.sh
+  type: inline

@@ -1,0 +1,65 @@
+---
+# Homebox MCP server (inventory of catalogue.chezmoi.sh). It speaks stdio: the ToolHive proxy serves it
+# over HTTP, and the mcp-home vMCP authenticates the clients. It acts with one Homebox API key, so
+# Homebox attributes every change to the owner of that key.
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPToolConfig
+metadata:
+  name: homebox
+spec:
+  # Allow list: every tool of the server except the homebox_delete_* ones (and the upload link, which
+  # only exists with its own HTTP transport). A tool added by a new version stays hidden until listed.
+  toolsFilter:
+    - homebox_bill_of_materials
+    - homebox_create_attachment
+    - homebox_create_entity
+    - homebox_create_entity_type
+    - homebox_create_item_from_template
+    - homebox_create_maintenance
+    - homebox_create_tag
+    - homebox_create_template
+    - homebox_custom_field_values
+    - homebox_duplicate_entity
+    - homebox_entity_path
+    - homebox_entity_types
+    - homebox_get_asset
+    - homebox_get_attachment
+    - homebox_get_configuration
+    - homebox_get_entity
+    - homebox_get_tag
+    - homebox_get_template
+    - homebox_list_entities
+    - homebox_list_tags
+    - homebox_list_templates
+    - homebox_maintenance
+    - homebox_patch_entity
+    - homebox_search_barcode
+    - homebox_set_configuration
+    - homebox_statistics
+    - homebox_update_attachment
+    - homebox_update_entity
+    - homebox_update_entity_type
+    - homebox_update_maintenance
+    - homebox_update_tag
+    - homebox_update_template
+---
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPServer
+metadata:
+  name: homebox
+spec:
+  # oripathy: type=oci upstream=github.com/excavador/homebox-mcp digest=true image=excavador/homebox-mcp
+  image: oci.chezmoi.sh/ghcr.io/excavador/homebox-mcp:0.9.1@sha256:07a746383ab4a4b23a8e5f92f6dc8599146cbfba22aec321d639080d89bc84db
+  transport: stdio
+  proxyMode: streamable-http
+  groupRef:
+    name: home
+  toolConfigRef:
+    name: homebox
+  env:
+    - name: HOMEBOX_URL
+      value: https://catalogue.chezmoi.sh
+  secrets:
+    - name: mcp-homebox-token
+      key: token
+      targetEnvName: HOMEBOX_TOKEN

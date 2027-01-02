@@ -5,6 +5,7 @@ resources:
   - network-policy.default-hardened.yaml
   - network-policy.allow-mcp-to-kubernetes-api.yaml
   - network-policy.allow-mcp-to-o11y-backend.yaml
+  - network-policy.allow-mcp-to-homebox.yaml
   - network-policy.allow-mcp-to-grafana.yaml
   - network-policy.allow-mcp-to-pocket-id.yaml
   - network-policy.allow-vmcp-from-ingress-gateway.yaml

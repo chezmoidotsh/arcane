@@ -1,0 +1,7 @@
+---
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPGroup
+metadata:
+  name: home
+spec:
+  description: Home tools (Homebox inventory). Kept apart from o11y because they write data.

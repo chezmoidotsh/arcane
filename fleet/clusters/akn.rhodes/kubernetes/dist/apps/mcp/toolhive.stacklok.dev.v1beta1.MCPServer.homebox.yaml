@@ -1,0 +1,30 @@
+---
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPServer
+metadata:
+  name: homebox
+  namespace: mcp
+spec:
+  env:
+  - name: HOMEBOX_URL
+    value: https://catalogue.chezmoi.sh
+  groupRef:
+    name: home
+  image: oci.chezmoi.sh/ghcr.io/excavador/homebox-mcp:0.9.1@sha256:07a746383ab4a4b23a8e5f92f6dc8599146cbfba22aec321d639080d89bc84db
+  podTemplateSpec:
+    metadata:
+      annotations:
+        o11y.chezmoi.sh/log-format: json
+  proxyMode: streamable-http
+  resourceOverrides:
+    proxyDeployment:
+      podTemplateMetadataOverrides:
+        annotations:
+          o11y.chezmoi.sh/log-format: json
+  secrets:
+  - key: token
+    name: mcp-homebox-token
+    targetEnvName: HOMEBOX_TOKEN
+  toolConfigRef:
+    name: homebox
+  transport: stdio

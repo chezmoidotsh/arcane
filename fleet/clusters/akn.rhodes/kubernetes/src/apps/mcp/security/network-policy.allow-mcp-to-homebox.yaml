@@ -1,0 +1,17 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  annotations:
+    policy.networking.k8s.io/description: |
+      Allows the Homebox MCP server to call the Homebox API (catalogue.chezmoi.sh, on lungmen.akn,
+      LAN gateway, TCP 443).
+  name: allow-mcp-to-homebox
+spec:
+  endpointSelector: {}
+  egress:
+    - toFQDNs:
+        - matchName: catalogue.chezmoi.sh
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

@@ -1,0 +1,43 @@
+---
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: VirtualMCPServer
+metadata:
+  name: mcp-home
+  namespace: mcp
+spec:
+  authServerConfig:
+    cimd:
+      enabled: true
+    hmacSecretRefs:
+    - key: hmac
+      name: mcp-home-auth
+    issuer: https://home.mcp.chezmoi.sh
+    upstreamProviders:
+    - name: pocket-id
+      oidcConfig:
+        allowPrivateIPs: true
+        clientId: 42d496e9-4016-4c98-9549-808d572f8a78
+        clientSecretRef:
+          key: client_secret
+          name: mcp-home-auth
+        issuerUrl: https://auth.chezmoi.sh
+        redirectUri: https://home.mcp.chezmoi.sh/oauth/callback
+        scopes:
+        - openid
+        - profile
+        - email
+      type: oidc
+  groupRef:
+    name: home
+  incomingAuth:
+    oidcConfigRef:
+      audience: https://home.mcp.chezmoi.sh/mcp
+      name: mcp-home
+      resourceUrl: https://home.mcp.chezmoi.sh/mcp
+    type: oidc
+  outgoingAuth:
+    source: discovered
+  podTemplateSpec:
+    metadata:
+      annotations:
+        o11y.chezmoi.sh/log-format: json

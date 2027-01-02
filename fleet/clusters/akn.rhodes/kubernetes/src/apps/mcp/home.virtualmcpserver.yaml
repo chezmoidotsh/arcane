@@ -1,0 +1,52 @@
+---
+# Validates the tokens issued by the vMCP embedded authorization server (issuer must match
+# authServerConfig.issuer below).
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPOIDCConfig
+metadata:
+  name: mcp-home
+spec:
+  type: inline
+  inline:
+    issuer: https://home.mcp.chezmoi.sh
+---
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: VirtualMCPServer
+metadata:
+  name: mcp-home
+spec:
+  groupRef:
+    name: home
+  authServerConfig:
+    issuer: https://home.mcp.chezmoi.sh
+    # Storage is in-memory: DCR registrations are lost on restart and clients keep a dead
+    # client_id. With CIMD the client_id is a metadata URL, so nothing needs to survive a restart.
+    cimd:
+      enabled: true
+    hmacSecretRefs:
+      - name: mcp-home-auth
+        key: hmac
+    upstreamProviders:
+      - name: pocket-id
+        type: oidc
+        oidcConfig:
+          issuerUrl: https://auth.chezmoi.sh
+          # auth.chezmoi.sh resolves to a private IP (the internal Gateway): ToolHive refuses it by default.
+          allowPrivateIPs: true
+          clientId: 42d496e9-4016-4c98-9549-808d572f8a78
+          clientSecretRef:
+            name: mcp-home-auth
+            key: client_secret
+          redirectUri: https://home.mcp.chezmoi.sh/oauth/callback
+          scopes:
+            - openid
+            - profile
+            - email
+  incomingAuth:
+    type: oidc
+    oidcConfigRef:
+      name: mcp-home
+      audience: https://home.mcp.chezmoi.sh/mcp
+      resourceUrl: https://home.mcp.chezmoi.sh/mcp
+  outgoingAuth:
+    source: discovered
