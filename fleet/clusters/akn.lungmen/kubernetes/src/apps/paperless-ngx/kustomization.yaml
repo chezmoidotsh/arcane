@@ -24,11 +24,11 @@ images:
   - name: ghcr.io/paperless-ngx/paperless-ngx
     newName: oci.chezmoi.sh/ghcr.io/paperless-ngx/paperless-ngx
     # oripathy: type=oci upstream=github.com/paperless-ngx/paperless-ngx tagPrefix=v digest=true
-    newTag: 3.3.4@sha256:9bc6e8248891bcfa6f52fffe8b81e4ea8cae75790c3ec1b9906961a7ba55c969
+    newTag: 3.6.3@sha256:51992fd0d2b070a52c55b389025ee13d80991f05828f3c07b360e15d6a58b517
   - name: docker.io/library/redis
     newName: oci.chezmoi.sh/docker.io/library/redis
     # oripathy: type=oci upstream=github.com/redis/redis digest=true
-    newTag: 8.10.2-alpine@sha256:0bf6577d7774e592b29d093e3ac9390eb91e13d72c21e506afce736de5e0eeb0
+    newTag: 8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
 
 patches:
   # Log formats of the pods (ADR-020).

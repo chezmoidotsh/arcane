@@ -20,7 +20,7 @@ images:
   - name: ghcr.io/actualbudget/actual-server
     newName: oci.chezmoi.sh/ghcr.io/actualbudget/actual-server
     # oripathy: type=oci upstream=github.com/actualbudget/actual tagPrefix=v name=actual-budget digest=false
-    newTag: "26.10.0"
+    newTag: "27.1.0"
 
 patches:
   # Log formats of the pods (ADR-020).

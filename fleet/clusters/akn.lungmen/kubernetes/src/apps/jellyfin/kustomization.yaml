@@ -20,7 +20,7 @@ images:
   - name: ghcr.io/jellyfin/jellyfin
     newName: oci.chezmoi.sh/ghcr.io/jellyfin/jellyfin
     # oripathy: type=oci upstream=github.com/jellyfin/jellyfin tagPrefix=v digest=false
-    newTag: "12.3"
+    newTag: "12.4"
 
 patches:
   # Log formats of the pods (ADR-020).

@@ -32,15 +32,15 @@ images:
   - name: ghcr.io/cloudnative-pg/postgresql
     newName: oci.chezmoi.sh/ghcr.io/cloudnative-pg/postgresql
     # oripathy: type=oci upstream=github.com/cloudnative-pg/postgres-containers digest=true
-    newTag: 17.7-202512150807-standard-trixie@sha256:30e7d6712f7c530dd6eed5d2604947472c84677754e0edda87a09dd329d5f33f
+    newTag: 17.12-202612280809-standard-trixie@sha256:7952707d4da68ed4ae7d2cc4e2d6f773536aac128409c09f55f4a1108b084ba1
   - name: docker.io/library/redis
     newName: oci.chezmoi.sh/docker.io/library/redis
     # oripathy: type=oci upstream=github.com/redis/redis digest=true
-    newTag: 8.10.2-alpine@sha256:0bf6577d7774e592b29d093e3ac9390eb91e13d72c21e506afce736de5e0eeb0
+    newTag: 8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
   - name: docker.io/library/nginx
     newName: oci.chezmoi.sh/docker.io/library/nginx
     # oripathy: type=oci upstream=github.com/nginx/nginx digest=true
-    newTag: 1.30.6-alpine@sha256:47928bf67eb62a1863cb08d9ecb52d3e704304ba614eaee17884204677702951
+    newTag: 1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
   - name: ghcr.io/n8n-io/n8n
     newName: oci.chezmoi.sh/chezmoidotsh/n8n
     # oripathy: type=oci upstream=github.com/n8n-io/n8n tagPrefix=n8n@ digest=false
