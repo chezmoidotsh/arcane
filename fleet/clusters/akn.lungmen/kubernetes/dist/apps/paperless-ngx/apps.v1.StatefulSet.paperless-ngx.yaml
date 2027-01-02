@@ -95,7 +95,7 @@ spec:
           value: ""
         - name: PYTHONPYCACHEPREFIX
           value: /tmp/pycache
-        image: oci.chezmoi.sh/ghcr.io/paperless-ngx/paperless-ngx:3.3.4@sha256:9bc6e8248891bcfa6f52fffe8b81e4ea8cae75790c3ec1b9906961a7ba55c969
+        image: oci.chezmoi.sh/ghcr.io/paperless-ngx/paperless-ngx:3.6.3@sha256:51992fd0d2b070a52c55b389025ee13d80991f05828f3c07b360e15d6a58b517
         imagePullPolicy: Always
         livenessProbe:
           failureThreshold: 3
