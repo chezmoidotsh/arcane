@@ -15,6 +15,7 @@ import "./stack/system/vault";
 import "./stack/apps/argocd/oidc";
 import "./stack/apps/argocd/oidc-cli";
 import "./stack/apps/mcp/grafana-token";
+import "./stack/apps/mcp/home";
 import "./stack/apps/mcp/oidc";
 import "./stack/apps/mcp/pangolin";
 import "./stack/apps/o11y/grafana";

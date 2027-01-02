@@ -215,6 +215,8 @@ flowchart LR
 
 ## Historique des modifications
 
+- **2027-01-02** : **FEATURE** : Second vMCP `mcp-home` (`home.mcp.chezmoi.sh`), séparé d'o11y parce que ses outils
+  écrivent. Premier serveur : Homebox (`excavador/homebox-mcp` en stdio), sans les outils de suppression.
 - **2026-11-12** : **DEPRECATION** : Retrait du MCP de n8n du périmètre ToolHive (`MCPRemoteProxy` `n8n-mcp`, ressource
   Pangolin et `HTTPRoute` `n8n.mcp.chezmoi.sh`) : n8n est déjà exposé par Pangolin et son MCP d'instance reste joignable
   directement avec l'OAuth de n8n. Le périmètre ToolHive se limite au vMCP `mcp-o11y`.

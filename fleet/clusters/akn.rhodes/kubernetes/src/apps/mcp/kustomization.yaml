@@ -14,6 +14,12 @@ resources:
   - o11y.victoriatraces.mcpserver.yaml
   - o11y.virtualmcpserver.yaml
   - o11y.httproute.yaml
+  - home.homebox-token.externalsecret.yaml
+  - home.auth.externalsecret.yaml
+  - home.group.yaml
+  - home.homebox.mcpserver.yaml
+  - home.virtualmcpserver.yaml
+  - home.httproute.yaml
 
 # Log formats of the pods the ToolHive operator creates (ADR-020): the MCP
 # servers (logfmt), their proxies (json) and the vMCP (json).
@@ -36,6 +42,21 @@ patches:
             podTemplateMetadataOverrides:
               annotations:
                 o11y.chezmoi.sh/log-format: json
+  # The homebox server logs JSON, unlike the others.
+  - target:
+      group: toolhive.stacklok.dev
+      kind: MCPServer
+      name: homebox
+    patch: |-
+      apiVersion: toolhive.stacklok.dev/v1beta1
+      kind: MCPServer
+      metadata:
+        name: any
+      spec:
+        podTemplateSpec:
+          metadata:
+            annotations:
+              o11y.chezmoi.sh/log-format: json
   - target:
       group: toolhive.stacklok.dev
       kind: VirtualMCPServer

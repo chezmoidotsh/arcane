@@ -102,6 +102,7 @@ Talos), sous un certificat `*.chezmoi.sh`, avec des enregistrements DNS créés 
 | Pocket-Id | `https://auth.chezmoi.sh`       | LAN et Internet (via Pangolin, sans SSO Pangolin) |
 | Grafana   | `https://o11y.chezmoi.sh`       | LAN et Internet (via Pangolin, sans SSO Pangolin) |
 | MCP o11y  | `https://o11y.mcp.chezmoi.sh`   | LAN et appareils équipés du client Pangolin       |
+| MCP home  | `https://home.mcp.chezmoi.sh`   | LAN et appareils équipés du client Pangolin       |
 
 Pocket-Id et Grafana sont publiés par Pangolin (VPS `horn.akn`) à travers le client tunnel Newt du cluster, sans second
 contrôle d'accès : chaque application gère elle-même sa connexion. Le MCP n'est jamais publié, seulement atteignable en
