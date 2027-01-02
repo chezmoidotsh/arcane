@@ -1,0 +1,14 @@
+---
+# Scratch space to try renaming and imports without touching the library. Throwaway:
+# the default class deletes the volume with the claim, and Velero skips it.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: holyarrs-test
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: proxmox-lvmthin-ext4
+  resources:
+    requests:
+      storage: 10Gi

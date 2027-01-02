@@ -39,6 +39,7 @@ import { immichAclAssignment } from "./stack/access/users/immich";
 import { paperlessAclAssignment } from "./stack/access/users/paperless-ngx";
 
 export { fireStickTvPasswordSecret } from "./stack/access/users/firesticktv";
+export { holyarrsPasswordSecret } from "./stack/access/users/holyarrs";
 export { homeAssistantPasswordSecret } from "./stack/access/users/home-assistant";
 export { immichPasswordSecret } from "./stack/access/users/immich";
 export { jellyfinPasswordSecret } from "./stack/access/users/jellyfin";

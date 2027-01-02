@@ -1,0 +1,23 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  annotations:
+    policy.networking.k8s.io/description: |
+      HTTPS only: HolyArrs metadata, add-on lists and posters, the C411 indexer and the qBittorrent seedbox.
+  name: allow-holyarrs-to-internet
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: holyarrs
+  egress:
+    - toFQDNs:
+        - matchName: api.holyarrs.com
+        - matchName: image.tmdb.org
+        - matchName: artworks.thetvdb.com
+        - matchName: c411.org
+        - matchName: sun.seedhost.eu
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

@@ -1,0 +1,209 @@
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: holyarrs-movies-smb-storage
+  namespace: holyarrs
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 1Ti
+  storageClassName: smb
+  volumeName: holyarrs-movies-smb-storage
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  annotations:
+    pv.kubernetes.io/provisioned-by: smb.csi.k8s.io
+  name: holyarrs-movies-smb-storage
+spec:
+  capacity:
+    storage: 1Ti
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: smb
+  mountOptions:
+    - dir_mode=0777
+    - file_mode=0777
+    - uid=64710
+    - gid=64710
+    - noperm
+    - mfsymlinks
+    - cache=strict
+    - noserverino # required to prevent data corruption
+  csi:
+    driver: smb.csi.k8s.io
+    # volumeHandle format: {smb-server-address}#{sub-dir-name}#{share-name}
+    # make sure this value is unique for every share in the cluster
+    volumeHandle: smb-server.default.svc.cluster.local/holyarrs-movies##
+    volumeAttributes:
+      source: //nas.chezmoi.sh/Films
+    nodeStageSecretRef:
+      name: holyarrs-smb-credentials
+      namespace: holyarrs
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: holyarrs-tvshows-smb-storage
+  namespace: holyarrs
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 1Ti
+  storageClassName: smb
+  volumeName: holyarrs-tvshows-smb-storage
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  annotations:
+    pv.kubernetes.io/provisioned-by: smb.csi.k8s.io
+  name: holyarrs-tvshows-smb-storage
+spec:
+  capacity:
+    storage: 1Ti
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: smb
+  mountOptions:
+    - dir_mode=0777
+    - file_mode=0777
+    - uid=64710
+    - gid=64710
+    - noperm
+    - mfsymlinks
+    - cache=strict
+    - noserverino # required to prevent data corruption
+  csi:
+    driver: smb.csi.k8s.io
+    # volumeHandle format: {smb-server-address}#{sub-dir-name}#{share-name}
+    # make sure this value is unique for every share in the cluster
+    volumeHandle: smb-server.default.svc.cluster.local/holyarrs-tvshows##
+    volumeAttributes:
+      source: //nas.chezmoi.sh/Series TV
+    nodeStageSecretRef:
+      name: holyarrs-smb-credentials
+      namespace: holyarrs
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: holyarrs-musics-smb-storage
+  namespace: holyarrs
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 1Ti
+  storageClassName: smb
+  volumeName: holyarrs-musics-smb-storage
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  annotations:
+    pv.kubernetes.io/provisioned-by: smb.csi.k8s.io
+  name: holyarrs-musics-smb-storage
+spec:
+  capacity:
+    storage: 1Ti
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: smb
+  mountOptions:
+    - dir_mode=0777
+    - file_mode=0777
+    - uid=64710
+    - gid=64710
+    - noperm
+    - mfsymlinks
+    - cache=strict
+    - noserverino # required to prevent data corruption
+  csi:
+    driver: smb.csi.k8s.io
+    # volumeHandle format: {smb-server-address}#{sub-dir-name}#{share-name}
+    # make sure this value is unique for every share in the cluster
+    volumeHandle: smb-server.default.svc.cluster.local/holyarrs-musics##
+    volumeAttributes:
+      source: //nas.chezmoi.sh/Musiques
+    nodeStageSecretRef:
+      name: holyarrs-smb-credentials
+      namespace: holyarrs
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: holyarrs-animes-smb-storage
+  namespace: holyarrs
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 1Ti
+  storageClassName: smb
+  volumeName: holyarrs-animes-smb-storage
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  annotations:
+    pv.kubernetes.io/provisioned-by: smb.csi.k8s.io
+  name: holyarrs-animes-smb-storage
+spec:
+  capacity:
+    storage: 1Ti
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: smb
+  mountOptions:
+    - dir_mode=0777
+    - file_mode=0777
+    - uid=64710
+    - gid=64710
+    - noperm
+    - mfsymlinks
+    - cache=strict
+    - noserverino # required to prevent data corruption
+  csi:
+    driver: smb.csi.k8s.io
+    # volumeHandle format: {smb-server-address}#{sub-dir-name}#{share-name}
+    # make sure this value is unique for every share in the cluster
+    volumeHandle: smb-server.default.svc.cluster.local/holyarrs-animes##
+    volumeAttributes:
+      source: //nas.chezmoi.sh/Animes
+    nodeStageSecretRef:
+      name: holyarrs-smb-credentials
+      namespace: holyarrs
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: holyarrs-smb-credentials
+  namespace: holyarrs
+spec:
+  data:
+    - remoteRef:
+        key: lungmen.akn/holyarrs/storage/smb
+        property: username
+      secretKey: username
+    - remoteRef:
+        key: lungmen.akn/holyarrs/storage/smb
+        property: password
+      secretKey: password
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: vault.chezmoi.sh
+  target:
+    name: holyarrs-smb-credentials

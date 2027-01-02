@@ -1,0 +1,17 @@
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  labels:
+    app.kubernetes.io/instance: holyarrs
+    app.kubernetes.io/name: holyarrs
+  name: holyarrs-animes-smb-storage
+  namespace: holyarrs
+spec:
+  accessModes:
+  - ReadWriteMany
+  resources:
+    requests:
+      storage: 1Ti
+  storageClassName: smb
+  volumeName: holyarrs-animes-smb-storage
